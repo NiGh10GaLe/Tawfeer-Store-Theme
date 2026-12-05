@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAWFEER_VERSION', '1.2.9');
+define('TAWFEER_VERSION', '1.6.8');
 define('TAWFEER_DIR', get_template_directory());
 define('TAWFEER_URI', get_template_directory_uri());
 
@@ -19,6 +19,7 @@ require_once TAWFEER_DIR . '/inc/meta-boxes.php';
 require_once TAWFEER_DIR . '/inc/admin-settings.php';
 require_once TAWFEER_DIR . '/inc/media-optimizer.php';
 require_once TAWFEER_DIR . '/inc/cart-checkout-ajax.php';
+require_once TAWFEER_DIR . '/inc/auth.php';
 require_once TAWFEER_DIR . '/inc/email-mailer.php';
 require_once TAWFEER_DIR . '/inc/orders-admin.php';
 require_once TAWFEER_DIR . '/inc/seo-engine.php';
@@ -133,6 +134,10 @@ function tawfeer_enqueue_assets() {
         'currency'    => 'ج.م',
         'checkoutUrl' => tawfeer_get_page_url('checkout'),
         'ordersUrl'   => tawfeer_get_page_url('my-orders'),
+        'loginUrl'    => tawfeer_get_page_url('login'),
+        'registerUrl' => tawfeer_get_page_url('register'),
+        'accountUrl'  => tawfeer_get_page_url('account'),
+        'orderUrl'    => tawfeer_get_page_url('order'),
         'homeUrl'     => home_url('/'),
         'i18n'        => array(
             'added'       => __('تمت الإضافة', 'tawfeer'),

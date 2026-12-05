@@ -151,12 +151,33 @@ if (is_wp_error($parents)) {
                     <span>حسابك</span>
                 </h3>
                 <ul>
-                    <li>
-                        <a href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">
-                            <?php tawfeer_the_icon('package', array('size' => 14)); ?>
-                            <span>طلباتي</span>
-                        </a>
-                    </li>
+                    <?php if (is_user_logged_in()) : ?>
+                        <li>
+                            <a href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">
+                                <?php tawfeer_the_icon('package', array('size' => 14)); ?>
+                                <span>طلباتي</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="<?php echo esc_url(tawfeer_get_page_url('account')); ?>">
+                                <?php tawfeer_the_icon('user-cog', array('size' => 14)); ?>
+                                <span>تعديل حسابي</span>
+                            </a>
+                        </li>
+                    <?php else : ?>
+                        <li>
+                            <a href="<?php echo esc_url(tawfeer_get_page_url('login')); ?>">
+                                <?php tawfeer_the_icon('log-in', array('size' => 14)); ?>
+                                <span>تسجيل الدخول</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="<?php echo esc_url(tawfeer_get_page_url('register')); ?>">
+                                <?php tawfeer_the_icon('user-plus', array('size' => 14)); ?>
+                                <span>إنشاء حساب</span>
+                            </a>
+                        </li>
+                    <?php endif; ?>
                     <li>
                         <a href="<?php echo esc_url(tawfeer_get_page_url('checkout')); ?>">
                             <?php tawfeer_the_icon('check-circle', array('size' => 14)); ?>

@@ -55,6 +55,38 @@ while (have_posts()) :
             </div>
         </div>
     </section>
+    <?php
+    $related = tawfeer_get_related_products($id, 8);
+    if (!empty($related['ids'])) :
+        $related_query = new WP_Query(array(
+            'post_type'           => 'tawfeer_product',
+            'post_status'         => 'publish',
+            'posts_per_page'      => count($related['ids']),
+            'post__in'            => $related['ids'],
+            'orderby'             => 'post__in',
+            'ignore_sticky_posts' => true,
+        ));
+        ?>
+        <section class="tf-products tf-related">
+            <div class="tf-container">
+                <div class="tf-section-head">
+                    <h2>منتجات مشابهة</h2>
+                    <?php if (!empty($related['label'])) : ?>
+                        <p>من قسم <?php echo esc_html($related['label']); ?></p>
+                    <?php endif; ?>
+                </div>
+                <div class="tf-grid">
+                    <?php
+                    while ($related_query->have_posts()) :
+                        $related_query->the_post();
+                        get_template_part('template-parts/product-card');
+                    endwhile;
+                    wp_reset_postdata();
+                    ?>
+                </div>
+            </div>
+        </section>
+    <?php endif; ?>
 <?php endwhile;
 
 get_footer();

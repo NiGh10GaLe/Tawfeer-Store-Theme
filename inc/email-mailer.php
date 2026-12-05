@@ -48,11 +48,7 @@ function tawfeer_build_order_email_html($order_id) {
     $subtotal   = (float) get_post_meta($order_id, '_tawfeer_subtotal', true);
     $shipping   = (float) get_post_meta($order_id, '_tawfeer_shipping', true);
     $total      = (float) get_post_meta($order_id, '_tawfeer_total', true);
-    $items_json = get_post_meta($order_id, '_tawfeer_items', true);
-    $items      = json_decode((string) $items_json, true);
-    if (!is_array($items)) {
-        $items = array();
-    }
+    $items = tawfeer_get_order_items($order_id);
 
     $logo = tawfeer_logo_url();
     $date = get_the_date('Y/m/d H:i', $order_id);

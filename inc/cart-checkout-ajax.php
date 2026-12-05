@@ -97,10 +97,17 @@ add_action('wp_ajax_nopriv_tawfeer_search', 'tawfeer_ajax_search');
 
 /**
  * Find or create customer by phone.
+ *
+ * @param string      $first_name First name.
+ * @param string      $last_name  Last name.
+ * @param string      $phone      Phone.
+ * @param string      $address    Address.
+ * @param string|null $password   Optional password for new accounts / guest checkout.
+ * @return int|WP_Error
  */
-function tawfeer_upsert_customer($first_name, $last_name, $phone, $address) {
+function tawfeer_upsert_customer($first_name, $last_name, $phone, $address, $password = null) {
     $phone = tawfeer_normalize_phone($phone);
-    $user  = get_user_by('login', $phone);
+    $user  = function_exists('tawfeer_get_user_by_phone') ? tawfeer_get_user_by_phone($phone) : get_user_by('login', $phone);
 
     if (!$user) {
         $users = get_users(array(
@@ -115,22 +122,31 @@ function tawfeer_upsert_customer($first_name, $last_name, $phone, $address) {
 
     if ($user) {
         $user_id = $user->ID;
-        wp_update_user(array(
-            'ID'         => $user_id,
-            'first_name' => $first_name,
-            'last_name'  => $last_name,
-            'display_name' => trim($first_name . ' ' . $last_name),
-        ));
-    } else {
-        $password = wp_generate_password(12, true);
-        $user_id  = wp_insert_user(array(
-            'user_login'   => $phone,
-            'user_pass'    => $password,
-            'user_nicename'=> $phone,
-            'display_name' => trim($first_name . ' ' . $last_name),
+        $update  = array(
+            'ID'           => $user_id,
             'first_name'   => $first_name,
             'last_name'    => $last_name,
-            'role'         => 'tawfeer_customer',
+            'display_name' => trim($first_name . ' ' . $last_name),
+        );
+        if (is_string($password) && strlen($password) >= 6) {
+            $update['user_pass'] = $password;
+        }
+        wp_update_user($update);
+    } else {
+        if (!is_string($password) || strlen($password) < 6) {
+            $password = wp_generate_password(12, true);
+        }
+        if (function_exists('tawfeer_ensure_customer_role')) {
+            tawfeer_ensure_customer_role();
+        }
+        $user_id = wp_insert_user(array(
+            'user_login'    => $phone,
+            'user_pass'     => $password,
+            'user_nicename' => $phone,
+            'display_name'  => trim($first_name . ' ' . $last_name),
+            'first_name'    => $first_name,
+            'last_name'     => $last_name,
+            'role'          => 'tawfeer_customer',
         ));
         if (is_wp_error($user_id)) {
             return $user_id;
@@ -177,6 +193,8 @@ function tawfeer_ajax_place_order() {
         $last_name  = isset($_POST['last_name']) ? sanitize_text_field(wp_unslash($_POST['last_name'])) : '';
         $phone      = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
         $address    = isset($_POST['address']) ? sanitize_textarea_field(wp_unslash($_POST['address'])) : '';
+        $password   = isset($_POST['password']) ? (string) wp_unslash($_POST['password']) : '';
+        $confirm    = isset($_POST['password_confirm']) ? (string) wp_unslash($_POST['password_confirm']) : '';
 
         if ($first_name === '' || $last_name === '' || $address === '') {
             wp_send_json_error(array('message' => 'من فضلك أكمل جميع الحقول'), 400);
@@ -184,8 +202,23 @@ function tawfeer_ajax_place_order() {
         if (!tawfeer_is_valid_phone($phone)) {
             wp_send_json_error(array('message' => 'رقم التليفون غير صحيح. استخدم رقم مصري 11 خانة يبدأ بـ 01'), 400);
         }
+        if (strlen($password) < 6) {
+            wp_send_json_error(array('message' => 'كلمة المرور لازم تكون 6 حروف على الأقل'), 400);
+        }
+        if ($password !== $confirm) {
+            wp_send_json_error(array('message' => 'تأكيد كلمة المرور غير متطابق'), 400);
+        }
 
-        $user_id = tawfeer_upsert_customer($first_name, $last_name, $phone, $address);
+        $existing = function_exists('tawfeer_get_user_by_phone') ? tawfeer_get_user_by_phone($phone) : false;
+        if ($existing) {
+            $auth = wp_authenticate($existing->user_login, $password);
+            if (is_wp_error($auth)) {
+                wp_send_json_error(array('message' => 'الرقم مسجّل قبل كده — ادخل كلمة المرور الصحيحة أو سجّل دخول'), 400);
+            }
+            $user_id = tawfeer_upsert_customer($first_name, $last_name, $phone, $address, null);
+        } else {
+            $user_id = tawfeer_upsert_customer($first_name, $last_name, $phone, $address, $password);
+        }
         if (is_wp_error($user_id)) {
             wp_send_json_error(array('message' => $user_id->get_error_message()), 500);
         }
@@ -220,7 +253,7 @@ function tawfeer_ajax_place_order() {
         '_tawfeer_country'      => $settings['country'],
         '_tawfeer_governorate'  => $settings['governorate'],
         '_tawfeer_village'      => $settings['village'],
-        '_tawfeer_items'        => wp_json_encode($details['items'], JSON_UNESCAPED_UNICODE),
+        '_tawfeer_items'        => tawfeer_prepare_order_items_for_storage($details['items']),
         '_tawfeer_subtotal'     => $details['subtotal'],
         '_tawfeer_shipping'     => $details['shipping'],
         '_tawfeer_total'        => $details['total'],

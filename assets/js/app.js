@@ -91,7 +91,8 @@
     if (total) total.textContent = money(cart.total);
 
     if (mobile) {
-      if (cart.count > 0) {
+      const hideMobileCart = document.body.classList.contains('tawfeer-checkout');
+      if (!hideMobileCart && cart.count > 0) {
         mobile.hidden = false;
         if (mobileCount) mobileCount.textContent = cart.count + ' ' + tawfeerData.i18n.items;
         if (mobileTotal) mobileTotal.textContent = money(cart.total);
@@ -194,7 +195,11 @@
       if (line) setQty(line.getAttribute('data-product-id'), Math.max(0, currentQty(line.getAttribute('data-product-id')) - 1));
       return;
     }
-    if (e.target.closest('#tf-cart-toggle') || e.target.closest('#tf-mobile-open-cart')) {
+    if (
+      e.target.closest('#tf-cart-toggle') ||
+      e.target.closest('#tf-mobile-open-cart') ||
+      e.target.closest('[data-open-cart]')
+    ) {
       openCart();
       return;
     }
@@ -290,39 +295,303 @@
     }
   });
 
+  function normalizePhone(value) {
+    let phone = String(value || '').replace(/\D+/g, '');
+    if (phone.indexOf('2001') === 0) {
+      phone = phone.slice(2);
+    } else if (phone.indexOf('201') === 0 && phone.length === 12) {
+      phone = '0' + phone.slice(2);
+    } else if (phone.indexOf('1') === 0 && phone.length === 10) {
+      phone = '0' + phone;
+    }
+    return phone;
+  }
+
+  function isValidPhone(value) {
+    return /^01[0125][0-9]{8}$/.test(normalizePhone(value));
+  }
+
+  function setPhoneFeedback(input, stateName, message) {
+    if (!input) return;
+    const wrap = input.closest('.tf-field--phone') || input.parentElement;
+    const status = wrap ? wrap.querySelector('[data-phone-status], #tf-phone-status') : null;
+    const hint = wrap ? wrap.querySelector('[data-phone-hint], #tf-phone-hint') : null;
+    if (!status || !hint) return;
+
+    input.classList.remove('is-ok', 'is-error');
+    status.classList.remove('is-ok', 'is-error');
+    hint.classList.remove('is-ok', 'is-error');
+
+    if (!stateName) {
+      status.hidden = true;
+      status.innerHTML = '';
+      hint.hidden = true;
+      hint.textContent = '';
+      return;
+    }
+
+    const ok = stateName === 'ok';
+    input.classList.add(ok ? 'is-ok' : 'is-error');
+    status.classList.add(ok ? 'is-ok' : 'is-error');
+    status.hidden = false;
+    status.innerHTML = icon(ok ? 'circle-check' : 'circle-x');
+    hint.hidden = false;
+    hint.classList.add(ok ? 'is-ok' : 'is-error');
+    hint.textContent = message;
+    refreshIcons(status);
+  }
+
+  function validatePhoneInput(input, showEmpty) {
+    if (!input) return false;
+    const raw = input.value.trim();
+    const phone = normalizePhone(raw);
+
+    if (!raw) {
+      if (showEmpty) {
+        setPhoneFeedback(input, 'error', 'اكتب رقم الموبايل (11 رقم يبدأ بـ 0)');
+      } else {
+        setPhoneFeedback(input, '', '');
+      }
+      return false;
+    }
+
+    if (isValidPhone(phone)) {
+      setPhoneFeedback(input, 'ok', 'الرقم صحيح');
+      return true;
+    }
+
+    setPhoneFeedback(input, 'error', 'اكتب الرقم بشكل صحيح');
+    return false;
+  }
+
+  function bindPhoneInput(input) {
+    if (!input) return;
+    input.addEventListener('input', () => {
+      const digits = input.value.replace(/\D+/g, '').slice(0, 11);
+      if (input.value !== digits) input.value = digits;
+      validatePhoneInput(input, false);
+    });
+    input.addEventListener('blur', () => {
+      if (input.value.trim()) validatePhoneInput(input, true);
+    });
+    if (input.value.trim()) validatePhoneInput(input, false);
+  }
+
+  document.querySelectorAll('.tf-phone-input, #tf-checkout-phone').forEach(bindPhoneInput);
+
+  function setFormMsg(el, type, text) {
+    if (!el) return;
+    el.hidden = false;
+    el.className = 'tf-form__msg ' + (type === 'ok' ? 'is-ok' : 'is-error');
+    el.textContent = text;
+  }
+
   const form = document.getElementById('tf-checkout-form');
   if (form) {
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('tf-checkout-msg');
       const btn = document.getElementById('tf-place-order');
+      const phoneInput = form.querySelector('#tf-checkout-phone, [name="phone"]');
+      if (!validatePhoneInput(phoneInput, true)) {
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+      const password = form.querySelector('[name="password"]');
+      const confirm = form.querySelector('[name="password_confirm"]');
+      if (password && confirm) {
+        if (String(password.value || '').length < 6) {
+          setFormMsg(msg, 'error', 'كلمة المرور لازم تكون 6 حروف على الأقل');
+          password.focus();
+          return;
+        }
+        if (password.value !== confirm.value) {
+          setFormMsg(msg, 'error', 'تأكيد كلمة المرور غير متطابق');
+          confirm.focus();
+          return;
+        }
+      }
       const data = Object.fromEntries(new FormData(form).entries());
       if (btn) btn.disabled = true;
       const json = await api('tawfeer_place_order', data);
       if (btn) btn.disabled = false;
       if (json && json.success) {
-        if (msg) {
-          msg.hidden = false;
-          msg.className = 'tf-form__msg is-ok';
-          msg.textContent = json.data.message || 'تم بنجاح';
-        }
+        setFormMsg(msg, 'ok', json.data.message || 'تم بنجاح');
         state.cart = { items: [], count: 0, subtotal: 0, shipping: 0, total: 0 };
         renderCart();
         window.location.href = json.data.redirect;
       } else {
-        if (msg) {
-          msg.hidden = false;
-          msg.className = 'tf-form__msg is-error';
-          msg.textContent = (json && json.data && json.data.message) || tawfeerData.i18n.error;
+        setFormMsg(msg, 'error', (json && json.data && json.data.message) || tawfeerData.i18n.error);
+      }
+    });
+  }
+
+  const loginForm = document.getElementById('tf-login-form');
+  if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('tf-login-msg');
+      const btn = document.getElementById('tf-login-submit');
+      const phoneInput = loginForm.querySelector('[name="phone"]');
+      if (!validatePhoneInput(phoneInput, true)) {
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+      const data = Object.fromEntries(new FormData(loginForm).entries());
+      if (btn) btn.disabled = true;
+      const json = await api('tawfeer_login', data);
+      if (btn) btn.disabled = false;
+      if (json && json.success) {
+        setFormMsg(msg, 'ok', json.data.message || 'تم تسجيل الدخول');
+        window.location.href = json.data.redirect || tawfeerData.ordersUrl;
+      } else {
+        setFormMsg(msg, 'error', (json && json.data && json.data.message) || tawfeerData.i18n.error);
+        if (json && json.data && json.data.redirect) {
+          window.setTimeout(() => {
+            window.location.href = json.data.redirect;
+          }, 900);
         }
       }
     });
   }
 
-  function initCatSlider(root) {
-    const viewport = root.querySelector('[data-cat-viewport]');
-    const prev = root.querySelector('[data-cat-prev]');
-    const next = root.querySelector('[data-cat-next]');
+  const registerForm = document.getElementById('tf-register-form');
+  if (registerForm) {
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('tf-register-msg');
+      const btn = document.getElementById('tf-register-submit');
+      const phoneInput = registerForm.querySelector('[name="phone"]');
+      if (!validatePhoneInput(phoneInput, true)) {
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+      const data = Object.fromEntries(new FormData(registerForm).entries());
+      if (String(data.password || '').length < 6) {
+        setFormMsg(msg, 'error', 'كلمة المرور لازم تكون 6 حروف على الأقل');
+        return;
+      }
+      if (data.password !== data.password_confirm) {
+        setFormMsg(msg, 'error', 'تأكيد كلمة المرور غير متطابق');
+        return;
+      }
+      if (btn) btn.disabled = true;
+      const json = await api('tawfeer_register', data);
+      if (btn) btn.disabled = false;
+      if (json && json.success) {
+        setFormMsg(msg, 'ok', json.data.message || 'تم إنشاء الحساب');
+        window.location.href = json.data.redirect || tawfeerData.ordersUrl;
+      } else {
+        setFormMsg(msg, 'error', (json && json.data && json.data.message) || tawfeerData.i18n.error);
+        if (json && json.data && json.data.redirect) {
+          window.setTimeout(() => {
+            window.location.href = json.data.redirect;
+          }, 900);
+        }
+      }
+    });
+  }
+
+  const accountForm = document.getElementById('tf-account-form');
+  if (accountForm) {
+    accountForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('tf-account-msg');
+      const btn = document.getElementById('tf-account-submit');
+      const phoneInput = accountForm.querySelector('[name="phone"]');
+      if (!validatePhoneInput(phoneInput, true)) {
+        if (phoneInput) phoneInput.focus();
+        return;
+      }
+      const data = Object.fromEntries(new FormData(accountForm).entries());
+      const changingPass = !!(data.current_password || data.password || data.password_confirm);
+      if (changingPass) {
+        if (!data.current_password) {
+          setFormMsg(msg, 'error', 'اكتب كلمة المرور الحالية');
+          return;
+        }
+        if (String(data.password || '').length < 6) {
+          setFormMsg(msg, 'error', 'كلمة المرور الجديدة لازم تكون 6 حروف على الأقل');
+          return;
+        }
+        if (data.password !== data.password_confirm) {
+          setFormMsg(msg, 'error', 'تأكيد كلمة المرور غير متطابق');
+          return;
+        }
+      }
+      if (btn) btn.disabled = true;
+      const json = await api('tawfeer_update_account', data);
+      if (btn) btn.disabled = false;
+      if (json && json.success) {
+        setFormMsg(msg, 'ok', json.data.message || 'تم الحفظ');
+        accountForm.querySelector('[name="current_password"]').value = '';
+        accountForm.querySelector('[name="password"]').value = '';
+        accountForm.querySelector('[name="password_confirm"]').value = '';
+      } else {
+        setFormMsg(msg, 'error', (json && json.data && json.data.message) || tawfeerData.i18n.error);
+      }
+    });
+  }
+
+  async function doLogout(trigger) {
+    if (trigger) trigger.disabled = true;
+    const json = await api('tawfeer_logout', {});
+    window.location.href = (json && json.data && json.data.redirect) || tawfeerData.homeUrl;
+  }
+
+  const logoutBtn = document.getElementById('tf-logout-btn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', () => doLogout(logoutBtn));
+  }
+
+  const accountMenu = document.getElementById('tf-account-menu');
+  const accountToggle = document.getElementById('tf-account-toggle');
+  const accountDropdown = document.getElementById('tf-account-dropdown');
+
+  function closeAccountMenu() {
+    if (!accountMenu || !accountToggle || !accountDropdown) return;
+    accountMenu.classList.remove('is-open');
+    accountToggle.setAttribute('aria-expanded', 'false');
+    accountDropdown.hidden = true;
+  }
+
+  function openAccountMenu() {
+    if (!accountMenu || !accountToggle || !accountDropdown) return;
+    accountMenu.classList.add('is-open');
+    accountToggle.setAttribute('aria-expanded', 'true');
+    accountDropdown.hidden = false;
+  }
+
+  if (accountToggle && accountDropdown) {
+    accountToggle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (accountMenu.classList.contains('is-open')) {
+        closeAccountMenu();
+      } else {
+        openAccountMenu();
+      }
+    });
+    accountDropdown.addEventListener('click', (e) => {
+      const logout = e.target.closest('[data-logout]');
+      if (logout) {
+        e.preventDefault();
+        doLogout(logout);
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#tf-account-menu')) {
+        closeAccountMenu();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeAccountMenu();
+    });
+  }
+
+  function initTfSlider(root) {
+    const viewport = root.querySelector('[data-tf-viewport]');
+    const prev = root.querySelector('[data-tf-prev]');
+    const next = root.querySelector('[data-tf-next]');
     if (!viewport || !prev || !next || typeof EmblaCarousel !== 'function') return;
 
     const embla = EmblaCarousel(viewport, {
@@ -336,17 +605,26 @@
       duration: 28,
     });
 
+    const syncNavMetrics = () => {
+      const slide = embla.slideNodes()[0];
+      if (!slide) return;
+      const rootRect = root.getBoundingClientRect();
+      const slideRect = slide.getBoundingClientRect();
+      root.style.setProperty('--tf-nav-top', Math.max(0, slideRect.top - rootRect.top) + 'px');
+      root.style.setProperty('--tf-nav-height', Math.max(0, slideRect.height) + 'px');
+    };
+
     const sync = () => {
       const canPrev = embla.canScrollPrev();
       const canNext = embla.canScrollNext();
-      const overflow = canPrev || canNext;
-      root.classList.toggle('is-overflow', overflow);
-      prev.hidden = !overflow;
-      next.hidden = !overflow;
+      root.classList.toggle('is-overflow', canPrev || canNext);
+      prev.hidden = !canPrev;
+      next.hidden = !canNext;
       prev.disabled = !canPrev;
       next.disabled = !canNext;
       prev.setAttribute('aria-disabled', canPrev ? 'false' : 'true');
       next.setAttribute('aria-disabled', canNext ? 'false' : 'true');
+      syncNavMetrics();
     };
 
     prev.addEventListener('click', () => embla.scrollPrev());
@@ -357,13 +635,24 @@
     embla.on('select', sync);
     embla.on('scroll', sync);
     embla.on('settle', sync);
+    embla.on('resize', syncNavMetrics);
     embla.on('pointerDown', () => root.classList.add('is-dragging'));
     embla.on('pointerUp', () => root.classList.remove('is-dragging'));
+    window.addEventListener('resize', syncNavMetrics, { passive: true });
+
+    const activeSlide = viewport.querySelector('.is-active');
+    if (activeSlide) {
+      const slides = embla.slideNodes();
+      const index = slides.indexOf(activeSlide);
+      if (index > 0) {
+        embla.scrollTo(index, true);
+      }
+    }
 
     sync();
   }
 
-  document.querySelectorAll('[data-cat-slider]').forEach(initCatSlider);
+  document.querySelectorAll('[data-tf-slider]').forEach(initTfSlider);
 
   refreshIcons();
   refreshCart();

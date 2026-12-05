@@ -48,10 +48,38 @@ $phone    = $settings['phone'];
                 <?php tawfeer_the_icon('search', array('size' => 18)); ?>
                 <span>بحث</span>
             </button>
-            <a class="tf-icon-btn" href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>" aria-label="طلباتي">
-                <?php tawfeer_the_icon('package', array('size' => 18)); ?>
-                <span>طلباتي</span>
-            </a>
+            <div class="tf-account-menu" id="tf-account-menu">
+                <button type="button" class="tf-icon-btn tf-account-menu__toggle" id="tf-account-toggle" aria-label="حسابي" aria-expanded="false" aria-controls="tf-account-dropdown" aria-haspopup="true">
+                    <?php tawfeer_the_icon('user', array('size' => 18)); ?>
+                    <span>حسابي</span>
+                    <?php tawfeer_the_icon('chevron-down', array('size' => 14, 'class' => 'tf-account-menu__caret')); ?>
+                </button>
+                <div class="tf-account-menu__dropdown" id="tf-account-dropdown" hidden>
+                    <?php if (is_user_logged_in()) : ?>
+                        <a href="<?php echo esc_url(tawfeer_get_page_url('account')); ?>">
+                            <?php tawfeer_the_icon('user-cog', array('size' => 16)); ?>
+                            <span>تعديل حسابي</span>
+                        </a>
+                        <a href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">
+                            <?php tawfeer_the_icon('package', array('size' => 16)); ?>
+                            <span>طلباتي</span>
+                        </a>
+                        <button type="button" data-logout>
+                            <?php tawfeer_the_icon('log-out', array('size' => 16)); ?>
+                            <span>تسجيل الخروج</span>
+                        </button>
+                    <?php else : ?>
+                        <a href="<?php echo esc_url(tawfeer_get_page_url('register')); ?>">
+                            <?php tawfeer_the_icon('user-plus', array('size' => 16)); ?>
+                            <span>التسجيل</span>
+                        </a>
+                        <a href="<?php echo esc_url(tawfeer_get_page_url('login')); ?>">
+                            <?php tawfeer_the_icon('log-in', array('size' => 16)); ?>
+                            <span>تسجيل الدخول</span>
+                        </a>
+                    <?php endif; ?>
+                </div>
+            </div>
             <a class="tf-icon-btn tf-icon-btn--phone" href="tel:<?php echo esc_attr($phone); ?>" aria-label="اتصل: <?php echo esc_attr($phone); ?>">
                 <?php tawfeer_the_icon('phone', array('size' => 18)); ?>
                 <span><?php echo esc_html($phone); ?></span>

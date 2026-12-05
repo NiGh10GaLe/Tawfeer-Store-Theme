@@ -69,10 +69,7 @@ add_action('add_meta_boxes', 'tawfeer_order_meta_box');
 function tawfeer_render_order_meta_box($post) {
     $statuses = tawfeer_order_statuses();
     $status   = get_post_meta($post->ID, '_tawfeer_status', true) ?: 'received';
-    $items    = json_decode((string) get_post_meta($post->ID, '_tawfeer_items', true), true);
-    if (!is_array($items)) {
-        $items = array();
-    }
+    $items = tawfeer_get_order_items($post->ID);
     wp_nonce_field('tawfeer_save_order', 'tawfeer_order_nonce');
     ?>
     <p><strong>رقم الطلب:</strong> #<?php echo esc_html(get_post_meta($post->ID, '_tawfeer_order_number', true)); ?></p>

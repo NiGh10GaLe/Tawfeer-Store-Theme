@@ -196,6 +196,10 @@ function tawfeer_get_page_url($slug) {
     $map = array(
         'checkout'  => array('checkout', 'اتمام-الطلب', 'إتمام-الطلب'),
         'my-orders' => array('my-orders', 'طلباتي'),
+        'login'     => array('login', 'تسجيل-الدخول'),
+        'register'  => array('register', 'انشاء-حساب', 'إنشاء-حساب'),
+        'order'     => array('order', 'تفاصيل-الطلب'),
+        'account'   => array('account', 'حسابي', 'تعديل-حسابي'),
     );
     $slugs = isset($map[$slug]) ? $map[$slug] : array($slug);
     foreach ($slugs as $s) {
@@ -205,6 +209,49 @@ function tawfeer_get_page_url($slug) {
         }
     }
     return home_url('/' . $slugs[0] . '/');
+}
+
+/**
+ * Order details URL.
+ *
+ * @param string|int $order_number Order number.
+ * @return string
+ */
+function tawfeer_get_order_url($order_number) {
+    return add_query_arg('order', rawurlencode((string) $order_number), tawfeer_get_page_url('order'));
+}
+
+/**
+ * Get current customer's order by order number.
+ *
+ * @param string|int $order_number Order number.
+ * @return WP_Post|null
+ */
+function tawfeer_get_customer_order_by_number($order_number) {
+    if (!is_user_logged_in()) {
+        return null;
+    }
+    $order_number = sanitize_text_field((string) $order_number);
+    if ($order_number === '') {
+        return null;
+    }
+    $orders = get_posts(array(
+        'post_type'      => 'tawfeer_order',
+        'post_status'    => 'publish',
+        'posts_per_page' => 1,
+        'meta_query'     => array(
+            'relation' => 'AND',
+            array(
+                'key'   => '_tawfeer_order_number',
+                'value' => $order_number,
+            ),
+            array(
+                'key'   => '_tawfeer_customer_id',
+                'value' => get_current_user_id(),
+            ),
+        ),
+    ));
+    return !empty($orders) ? $orders[0] : null;
 }
 
 /**
@@ -218,14 +265,119 @@ function tawfeer_next_order_number() {
 }
 
 /**
+ * Normalize a single order line item for storage/display.
+ *
+ * @param array $item Raw item.
+ * @return array
+ */
+function tawfeer_normalize_order_item($item) {
+    if (!is_array($item)) {
+        return array(
+            'id'    => 0,
+            'name'  => '',
+            'qty'   => 0,
+            'price' => 0,
+            'line'  => 0,
+            'unit'  => '',
+        );
+    }
+    return array(
+        'id'    => isset($item['id']) ? (int) $item['id'] : 0,
+        'name'  => isset($item['name']) ? (string) $item['name'] : '',
+        'qty'   => isset($item['qty']) ? (int) $item['qty'] : 0,
+        'price' => isset($item['price']) ? (float) $item['price'] : 0,
+        'line'  => isset($item['line']) ? (float) $item['line'] : 0,
+        'unit'  => isset($item['unit']) ? (string) $item['unit'] : '',
+    );
+}
+
+/**
+ * Prepare cart items for durable order storage (no HTML).
+ *
+ * @param array $items Cart detail items.
+ * @return array
+ */
+function tawfeer_prepare_order_items_for_storage($items) {
+    if (!is_array($items)) {
+        return array();
+    }
+    $out = array();
+    foreach ($items as $item) {
+        $normalized = tawfeer_normalize_order_item($item);
+        if ($normalized['qty'] <= 0 || $normalized['name'] === '') {
+            continue;
+        }
+        $out[] = $normalized;
+    }
+    return $out;
+}
+
+/**
+ * Repair legacy broken JSON that included unescaped thumb_html.
+ *
+ * @param string $raw Raw meta string.
+ * @return array
+ */
+function tawfeer_repair_order_items_json($raw) {
+    $items = array();
+    if (!is_string($raw) || $raw === '') {
+        return $items;
+    }
+    if (preg_match_all('/\{"id":(\d+),"name":"(.*?)","qty":(\d+),"price":([\d.]+),"line":([\d.]+),"unit":"(.*?)"/u', $raw, $matches, PREG_SET_ORDER)) {
+        foreach ($matches as $row) {
+            $items[] = tawfeer_normalize_order_item(array(
+                'id'    => $row[1],
+                'name'  => wp_unslash(stripcslashes($row[2])),
+                'qty'   => $row[3],
+                'price' => $row[4],
+                'line'  => $row[5],
+                'unit'  => wp_unslash(stripcslashes($row[6])),
+            ));
+        }
+    }
+    return $items;
+}
+
+/**
+ * Get order line items (supports array meta + legacy JSON).
+ *
+ * @param int $order_id Order post ID.
+ * @return array
+ */
+function tawfeer_get_order_items($order_id) {
+    $raw = get_post_meta((int) $order_id, '_tawfeer_items', true);
+
+    if (is_array($raw)) {
+        return tawfeer_prepare_order_items_for_storage($raw);
+    }
+
+    if (!is_string($raw) || $raw === '') {
+        return array();
+    }
+
+    $decoded = json_decode($raw, true);
+    if (is_array($decoded)) {
+        return tawfeer_prepare_order_items_for_storage($decoded);
+    }
+
+    // Legacy broken payloads with HTML thumbnails.
+    $repaired = tawfeer_repair_order_items_json($raw);
+    if (!empty($repaired)) {
+        // Persist clean array so future reads are stable.
+        update_post_meta((int) $order_id, '_tawfeer_items', $repaired);
+    }
+    return $repaired;
+}
+
+/**
  * Order status labels.
  */
 function tawfeer_order_statuses() {
     return array(
-        'received'         => array('label' => 'تم استلام الطلب بنجاح', 'color' => '#0284c7'),
-        'preparing'        => array('label' => 'بيتم التجهيز', 'color' => '#d97706'),
-        'out_for_delivery' => array('label' => 'خرج للتوصيل', 'color' => '#6366f1'),
-        'delivered'        => array('label' => 'تم التوصيل', 'color' => '#059669'),
+        'received'         => array('label' => 'تم استلام الطلب بنجاح', 'short' => 'تم الاستلام', 'color' => '#0284c7'),
+        'preparing'        => array('label' => 'بيتم التجهيز', 'short' => 'التجهيز', 'color' => '#d97706'),
+        'out_for_delivery' => array('label' => 'خرج للتوصيل', 'short' => 'خرج للتوصيل', 'color' => '#6366f1'),
+        'delivered'        => array('label' => 'تم التوصيل', 'short' => 'تم التوصيل', 'color' => '#059669'),
     );
 }
 
@@ -411,6 +563,144 @@ function tawfeer_icon($name, $args = array()) {
  */
 function tawfeer_the_icon($name, $args = array()) {
     echo tawfeer_icon($name, $args); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in tawfeer_icon().
+}
+
+/**
+ * Fetch product IDs with shared related-product args.
+ *
+ * @param array $args WP_Query args overrides.
+ * @return int[]
+ */
+function tawfeer_fetch_product_ids($args = array()) {
+    $query = new WP_Query(wp_parse_args($args, array(
+        'post_type'              => 'tawfeer_product',
+        'post_status'            => 'publish',
+        'posts_per_page'         => 8,
+        'fields'                 => 'ids',
+        'ignore_sticky_posts'    => true,
+        'no_found_rows'          => true,
+        'update_post_meta_cache' => false,
+        'update_post_term_cache' => false,
+        'orderby'                => 'rand',
+    )));
+
+    return array_map('intval', $query->posts);
+}
+
+/**
+ * Related products: subcategory → parent category → other categories.
+ *
+ * @param int $product_id Product ID.
+ * @param int $limit      Max products.
+ * @return array{ids:int[],label:string}
+ */
+function tawfeer_get_related_products($product_id, $limit = 8) {
+    $product_id = (int) $product_id;
+    $limit      = max(1, (int) $limit);
+    $found      = array();
+    $label      = '';
+
+    $terms = get_the_terms($product_id, 'product_cat');
+    if (!is_array($terms)) {
+        $terms = array();
+    }
+
+    $sub_terms  = array();
+    $main_ids   = array();
+    $main_label = '';
+
+    foreach ($terms as $term) {
+        if ((int) $term->parent > 0) {
+            $sub_terms[] = $term;
+            $main_ids[]  = (int) $term->parent;
+            if ($main_label === '') {
+                $parent = get_term((int) $term->parent, 'product_cat');
+                if ($parent && !is_wp_error($parent)) {
+                    $main_label = $parent->name;
+                }
+            }
+        } else {
+            $main_ids[] = (int) $term->term_id;
+            if ($main_label === '') {
+                $main_label = $term->name;
+            }
+        }
+    }
+
+    $sub_ids  = array_values(array_unique(array_map(static function ($term) {
+        return (int) $term->term_id;
+    }, $sub_terms)));
+    $main_ids = array_values(array_unique(array_filter($main_ids)));
+
+    if (!empty($sub_terms)) {
+        $label = $sub_terms[0]->name;
+    } elseif ($main_label !== '') {
+        $label = $main_label;
+    }
+
+    $append = static function ($ids) use (&$found, $limit) {
+        foreach ($ids as $pid) {
+            $pid = (int) $pid;
+            if ($pid <= 0 || in_array($pid, $found, true)) {
+                continue;
+            }
+            $found[] = $pid;
+            if (count($found) >= $limit) {
+                break;
+            }
+        }
+    };
+
+    // 1) Same subcategory.
+    if (!empty($sub_ids) && count($found) < $limit) {
+        $append(tawfeer_fetch_product_ids(array(
+            'posts_per_page' => $limit - count($found),
+            'post__not_in'   => array_merge(array($product_id), $found),
+            'tax_query'      => array(
+                array(
+                    'taxonomy'         => 'product_cat',
+                    'field'            => 'term_id',
+                    'terms'            => $sub_ids,
+                    'include_children' => false,
+                ),
+            ),
+        )));
+    }
+
+    // 2) Same parent/main category.
+    if (!empty($main_ids) && count($found) < $limit) {
+        $append(tawfeer_fetch_product_ids(array(
+            'posts_per_page' => $limit - count($found),
+            'post__not_in'   => array_merge(array($product_id), $found),
+            'tax_query'      => array(
+                array(
+                    'taxonomy'         => 'product_cat',
+                    'field'            => 'term_id',
+                    'terms'            => $main_ids,
+                    'include_children' => true,
+                ),
+            ),
+        )));
+        if ($label === '' && $main_label !== '') {
+            $label = $main_label;
+        }
+    }
+
+    // 3) Remaining categories / store products.
+    if (count($found) < $limit) {
+        $append(tawfeer_fetch_product_ids(array(
+            'posts_per_page' => $limit - count($found),
+            'post__not_in'   => array_merge(array($product_id), $found),
+        )));
+        if ($label === '') {
+            $label = 'منتجات أخرى';
+        }
+    }
+
+    return array(
+        'ids'   => $found,
+        'label' => $label,
+    );
 }
 
 /**
