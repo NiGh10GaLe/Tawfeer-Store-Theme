@@ -168,8 +168,15 @@ if (is_wp_error($parents)) {
         </div>
 
         <div class="tf-footer__bottom">
-            <p>© <?php echo esc_html(gmdate('Y')); ?> توفير</p>
-            <p><?php echo esc_html($settings['village']); ?> — الدقهلية</p>
+            <?php
+            $copyright = isset($settings['copyright_text']) ? (string) $settings['copyright_text'] : '© {year} توفير';
+            $copyright = str_replace('{year}', gmdate('Y'), $copyright);
+            ?>
+            <p><?php echo esc_html($copyright); ?></p>
+            <p class="tf-footer__credit">
+                برمجة وتصميم شركة
+                <a class="tf-text-link" href="https://brmgina.com" target="_blank" rel="noopener noreferrer">برمجينا</a>
+            </p>
         </div>
     </div>
 </footer>

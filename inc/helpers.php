@@ -19,6 +19,7 @@ function tawfeer_default_settings() {
         'brand_accent'       => '#c4783a',
         'phone'              => '01027589392',
         'whatsapp'           => '01027589392',
+        'copyright_text'     => '© {year} توفير',
         'country'            => 'مصر',
         'governorate'        => 'الدقهلية',
         'village'            => 'البرامون',

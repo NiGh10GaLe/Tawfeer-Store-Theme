@@ -62,8 +62,10 @@ if ($current instanceof WP_Term) {
                         <div class="tf-cat-strip" data-cat-track>
                             <?php foreach ($children as $child) : ?>
                                 <a class="tf-cat-chip <?php echo ($current && (int) $current->term_id === (int) $child->term_id) ? 'is-active' : ''; ?>" href="<?php echo esc_url(get_term_link($child)); ?>">
-                                    <img src="<?php echo esc_url(tawfeer_get_cat_thumb($child->term_id)); ?>" alt="" width="64" height="64" loading="lazy">
-                                    <span><?php echo esc_html($child->name); ?></span>
+                                    <span class="tf-cat-chip__media">
+                                        <img src="<?php echo esc_url(tawfeer_get_cat_thumb($child->term_id)); ?>" alt="" width="56" height="56" loading="lazy">
+                                    </span>
+                                    <span class="tf-cat-chip__label"><?php echo esc_html($child->name); ?></span>
                                 </a>
                             <?php endforeach; ?>
                         </div>

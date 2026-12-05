@@ -39,6 +39,10 @@ function tawfeer_sanitize_settings($input) {
     $out['brand_accent']    = isset($input['brand_accent']) ? sanitize_hex_color($input['brand_accent']) : $defaults['brand_accent'];
     $out['phone']           = isset($input['phone']) ? sanitize_text_field($input['phone']) : $defaults['phone'];
     $out['whatsapp']        = isset($input['whatsapp']) ? sanitize_text_field($input['whatsapp']) : $defaults['whatsapp'];
+    $out['copyright_text']  = isset($input['copyright_text']) ? sanitize_text_field($input['copyright_text']) : $defaults['copyright_text'];
+    if ($out['copyright_text'] === '') {
+        $out['copyright_text'] = $defaults['copyright_text'];
+    }
     $out['country']         = isset($input['country']) ? sanitize_text_field($input['country']) : $defaults['country'];
     $out['governorate']     = isset($input['governorate']) ? sanitize_text_field($input['governorate']) : $defaults['governorate'];
     $out['village']         = isset($input['village']) ? sanitize_text_field($input['village']) : $defaults['village'];
@@ -135,6 +139,13 @@ function tawfeer_render_settings_page() {
                         <th>واتساب</th>
                         <td><input type="text" class="regular-text" name="tawfeer_settings[whatsapp]" value="<?php echo esc_attr($s['whatsapp']); ?>"></td>
                     </tr>
+                    <tr>
+                        <th>نص الحقوق (الفوتر)</th>
+                        <td>
+                            <input type="text" class="large-text" name="tawfeer_settings[copyright_text]" value="<?php echo esc_attr($s['copyright_text']); ?>">
+                            <p class="description">يظهر في أسفل الفوتر. استخدم <code>{year}</code> لعرض السنة الحالية تلقائياً.</p>
+                        </td>
+                    </tr>
                 </table>
             <?php elseif ($tab === 'shipping') : ?>
                 <table class="form-table">
@@ -191,7 +202,7 @@ function tawfeer_render_settings_page() {
             <?php
             // Persist fields from other tabs so saving one tab doesn't wipe others.
             foreach ($s as $key => $val) {
-                if ($tab === 'brand' && in_array($key, array('logo_id', 'brand_primary', 'brand_accent', 'phone', 'whatsapp'), true)) {
+                if ($tab === 'brand' && in_array($key, array('logo_id', 'brand_primary', 'brand_accent', 'phone', 'whatsapp', 'copyright_text'), true)) {
                     continue;
                 }
                 if ($tab === 'shipping' && in_array($key, array('country', 'governorate', 'village', 'shipping_fee', 'shipping_note'), true)) {
