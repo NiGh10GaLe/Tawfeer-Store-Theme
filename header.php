@@ -37,18 +37,22 @@ $phone    = $settings['phone'];
             </span>
         </a>
 
-        <div class="tf-search" id="tf-search">
+        <div class="tf-search tf-search--desktop" id="tf-search">
             <span class="tf-search__icon" aria-hidden="true"><?php tawfeer_the_icon('search', array('size' => 18)); ?></span>
-            <input type="search" id="tf-search-input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
+            <input type="search" id="tf-search-input" class="tf-search__input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
             <div class="tf-search__results" id="tf-search-results" hidden></div>
         </div>
 
         <div class="tf-header__actions">
-            <a class="tf-icon-btn" href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">
+            <button type="button" class="tf-icon-btn tf-search-toggle" id="tf-search-toggle" aria-label="بحث" aria-expanded="false" aria-controls="tf-search-modal">
+                <?php tawfeer_the_icon('search', array('size' => 18)); ?>
+                <span>بحث</span>
+            </button>
+            <a class="tf-icon-btn" href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>" aria-label="طلباتي">
                 <?php tawfeer_the_icon('package', array('size' => 18)); ?>
                 <span>طلباتي</span>
             </a>
-            <a class="tf-icon-btn tf-icon-btn--phone" href="tel:<?php echo esc_attr($phone); ?>">
+            <a class="tf-icon-btn tf-icon-btn--phone" href="tel:<?php echo esc_attr($phone); ?>" aria-label="اتصل: <?php echo esc_attr($phone); ?>">
                 <?php tawfeer_the_icon('phone', array('size' => 18)); ?>
                 <span><?php echo esc_html($phone); ?></span>
             </a>

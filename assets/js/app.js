@@ -203,24 +203,23 @@
     }
   });
 
-  const searchInput = document.getElementById('tf-search-input');
-  const searchResults = document.getElementById('tf-search-results');
-  if (searchInput && searchResults) {
-    searchInput.addEventListener('input', () => {
+  function bindSearch(input, results, rootSelector) {
+    if (!input || !results) return;
+    input.addEventListener('input', () => {
       clearTimeout(state.searchTimer);
-      const q = searchInput.value.trim();
+      const q = input.value.trim();
       if (q.length < 2) {
-        searchResults.hidden = true;
-        searchResults.innerHTML = '';
+        results.hidden = true;
+        results.innerHTML = '';
         return;
       }
       state.searchTimer = setTimeout(async () => {
         const json = await api('tawfeer_search', { q }, 'GET');
         const items = json?.data?.items || [];
         if (!items.length) {
-          searchResults.innerHTML = '<div class="tf-search__item"><div class="tf-inline-icon">' + icon('search-x') + '<span>' + tawfeerData.i18n.searchEmpty + '</span></div></div>';
+          results.innerHTML = '<div class="tf-search__item"><div class="tf-inline-icon">' + icon('search-x') + '<span>' + tawfeerData.i18n.searchEmpty + '</span></div></div>';
         } else {
-          searchResults.innerHTML = items.map((item) => `
+          results.innerHTML = items.map((item) => `
             <a class="tf-search__item" href="${item.url}">
               ${item.thumb_html || (item.thumb ? '<img src="' + item.thumb + '" alt="" loading="lazy" decoding="async">' : '')}
               <div><strong>${item.name}</strong><small>${item.unit || ''}</small></div>
@@ -228,16 +227,68 @@
             </a>
           `).join('');
         }
-        searchResults.hidden = false;
-        refreshIcons(searchResults);
+        results.hidden = false;
+        refreshIcons(results);
       }, 220);
     });
     document.addEventListener('click', (e) => {
-      if (!e.target.closest('#tf-search')) {
-        searchResults.hidden = true;
+      if (!e.target.closest(rootSelector)) {
+        results.hidden = true;
       }
     });
   }
+
+  bindSearch(
+    document.getElementById('tf-search-input'),
+    document.getElementById('tf-search-results'),
+    '#tf-search'
+  );
+  bindSearch(
+    document.getElementById('tf-search-input-modal'),
+    document.getElementById('tf-search-results-modal'),
+    '#tf-search-modal'
+  );
+
+  const searchModal = document.getElementById('tf-search-modal');
+  const searchToggle = document.getElementById('tf-search-toggle');
+  const searchModalInput = document.getElementById('tf-search-input-modal');
+
+  function openSearchModal() {
+    if (!searchModal) return;
+    searchModal.classList.add('is-open');
+    searchModal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('tf-search-open');
+    if (searchToggle) searchToggle.setAttribute('aria-expanded', 'true');
+    window.setTimeout(() => {
+      if (searchModalInput) searchModalInput.focus();
+    }, 40);
+  }
+
+  function closeSearchModal() {
+    if (!searchModal) return;
+    searchModal.classList.remove('is-open');
+    searchModal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('tf-search-open');
+    if (searchToggle) searchToggle.setAttribute('aria-expanded', 'false');
+    const modalResults = document.getElementById('tf-search-results-modal');
+    if (modalResults) {
+      modalResults.hidden = true;
+    }
+  }
+
+  if (searchToggle) {
+    searchToggle.addEventListener('click', openSearchModal);
+  }
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close-search]')) {
+      closeSearchModal();
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && searchModal && searchModal.classList.contains('is-open')) {
+      closeSearchModal();
+    }
+  });
 
   const form = document.getElementById('tf-checkout-form');
   if (form) {

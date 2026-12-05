@@ -30,6 +30,26 @@ if (is_wp_error($parents)) {
 ?>
 </main>
 
+<div class="tf-search-modal" id="tf-search-modal" aria-hidden="true">
+    <div class="tf-search-modal__overlay" data-close-search></div>
+    <div class="tf-search-modal__panel" role="dialog" aria-modal="true" aria-label="بحث">
+        <div class="tf-search-modal__head">
+            <h2>
+                <?php tawfeer_the_icon('search', array('size' => 20)); ?>
+                <span>بحث</span>
+            </h2>
+            <button type="button" class="tf-search-modal__close" data-close-search aria-label="إغلاق">
+                <?php tawfeer_the_icon('x', array('size' => 20)); ?>
+            </button>
+        </div>
+        <div class="tf-search tf-search--modal" id="tf-search-modal-field">
+            <span class="tf-search__icon" aria-hidden="true"><?php tawfeer_the_icon('search', array('size' => 18)); ?></span>
+            <input type="search" id="tf-search-input-modal" class="tf-search__input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
+            <div class="tf-search__results" id="tf-search-results-modal" hidden></div>
+        </div>
+    </div>
+</div>
+
 <aside class="tf-drawer" id="tf-cart-drawer" aria-hidden="true">
     <div class="tf-drawer__overlay" data-close-cart></div>
     <div class="tf-drawer__panel" role="dialog" aria-label="سلة المشتريات">

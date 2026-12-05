@@ -184,7 +184,7 @@ function tawfeer_product_cat_column_content($content, $column_name, $term_id) {
             array(48, 48),
             false,
             array(
-                'style' => 'width:48px;height:48px;object-fit:cover;border-radius:10px;display:block;',
+                'style' => 'width:48px;height:48px;object-fit:contain;border-radius:10px;display:block;background:#f8fafc;',
                 'alt'   => '',
             )
         );

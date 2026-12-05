@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAWFEER_VERSION', '1.2.4');
+define('TAWFEER_VERSION', '1.2.9');
 define('TAWFEER_DIR', get_template_directory());
 define('TAWFEER_URI', get_template_directory_uri());
 
@@ -39,8 +39,9 @@ function tawfeer_setup() {
         'flex-width'  => true,
     ));
 
-    add_image_size('tawfeer_product', 400, 400, true);
-    add_image_size('tawfeer_cat', 128, 128, true);
+    // Soft fit (no hard crop) — keep full image, letterbox inside the box.
+    add_image_size('tawfeer_product', 400, 400, false);
+    add_image_size('tawfeer_cat', 128, 128, false);
 
     register_nav_menus(array(
         'primary' => __('القائمة الرئيسية', 'tawfeer'),
