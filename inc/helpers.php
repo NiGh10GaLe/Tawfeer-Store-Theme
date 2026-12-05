@@ -37,6 +37,11 @@ function tawfeer_default_settings() {
         'seo_home_desc'      => 'اطلب مواد غذائية ومنظفات وورقيات من متجر توفير ويوصلك الأوردر لحد باب البيت داخل البرامون والدقهلية.',
         'seo_home_keywords'  => 'توفير, بقالة البرامون, مواد غذائية, منظفات, توصيل البرامون',
         'seo_og_image'       => 0,
+        'media_optimize_enabled'   => 1,
+        'media_convert_webp'       => 1,
+        'media_size_threshold_kb'  => 512,
+        'media_webp_quality'       => 90,
+        'media_max_dimension'      => 2048,
     );
 }
 
@@ -156,14 +161,18 @@ function tawfeer_cart_details() {
 
         $thumb = get_the_post_thumbnail_url($product_id, 'thumbnail');
         $items[] = array(
-            'id'       => $product_id,
-            'name'     => get_the_title($product_id),
-            'qty'      => $qty,
-            'price'    => $price,
-            'line'     => $line,
-            'unit'     => (string) get_post_meta($product_id, '_tawfeer_unit', true),
-            'thumb'    => $thumb ? $thumb : '',
-            'permalink'=> get_permalink($product_id),
+            'id'        => $product_id,
+            'name'      => get_the_title($product_id),
+            'qty'       => $qty,
+            'price'     => $price,
+            'line'      => $line,
+            'unit'      => (string) get_post_meta($product_id, '_tawfeer_unit', true),
+            'thumb'     => $thumb ? $thumb : '',
+            'thumb_html'=> tawfeer_product_image($product_id, 'thumbnail', array(
+                'sizes' => '56px',
+                'alt'   => get_the_title($product_id),
+            )),
+            'permalink' => get_permalink($product_id),
         );
     }
 
@@ -221,10 +230,17 @@ function tawfeer_order_statuses() {
 }
 
 /**
+ * Category thumbnail attachment ID.
+ */
+function tawfeer_get_cat_thumb_id($term_id) {
+    return (int) get_term_meta((int) $term_id, '_tawfeer_cat_thumb', true);
+}
+
+/**
  * Category thumbnail URL.
  */
 function tawfeer_get_cat_thumb($term_id, $size = 'tawfeer_cat') {
-    $id = (int) get_term_meta($term_id, '_tawfeer_cat_thumb', true);
+    $id = tawfeer_get_cat_thumb_id($term_id);
     if ($id) {
         $url = wp_get_attachment_image_url($id, $size);
         if ($url) {
@@ -232,6 +248,135 @@ function tawfeer_get_cat_thumb($term_id, $size = 'tawfeer_cat') {
         }
     }
     return TAWFEER_URI . '/assets/images/main-logo.png';
+}
+
+/**
+ * Responsive attachment <img> with srcset/sizes (WordPress native).
+ *
+ * @param int    $attachment_id Attachment ID.
+ * @param string $size          Image size.
+ * @param array  $attr          img attributes.
+ * @return string
+ */
+function tawfeer_attachment_image($attachment_id, $size = 'medium', $attr = array()) {
+    $attachment_id = (int) $attachment_id;
+    if ($attachment_id <= 0 || !wp_attachment_is_image($attachment_id)) {
+        return '';
+    }
+
+    $attr = wp_parse_args($attr, array(
+        'loading'  => 'lazy',
+        'decoding' => 'async',
+    ));
+
+    return wp_get_attachment_image($attachment_id, $size, false, $attr);
+}
+
+/**
+ * Product featured image HTML with srcset.
+ *
+ * @param int    $product_id Product post ID.
+ * @param string $size       Image size.
+ * @param array  $attr       img attributes.
+ * @return string
+ */
+function tawfeer_product_image($product_id, $size = 'tawfeer_product', $attr = array()) {
+    $product_id = (int) $product_id;
+    $thumb_id   = $product_id ? get_post_thumbnail_id($product_id) : 0;
+
+    if (!$thumb_id) {
+        $attr = wp_parse_args($attr, array(
+            'alt'      => get_the_title($product_id),
+            'loading'  => 'lazy',
+            'decoding' => 'async',
+        ));
+        return sprintf(
+            '<img src="%s" alt="%s" loading="%s" decoding="%s"%s%s>',
+            esc_url(TAWFEER_URI . '/assets/images/main-logo.png'),
+            esc_attr($attr['alt']),
+            esc_attr($attr['loading']),
+            esc_attr($attr['decoding']),
+            !empty($attr['class']) ? ' class="' . esc_attr($attr['class']) . '"' : '',
+            !empty($attr['sizes']) ? ' sizes="' . esc_attr($attr['sizes']) . '"' : ''
+        );
+    }
+
+    if (empty($attr['alt'])) {
+        $attr['alt'] = get_the_title($product_id);
+    }
+
+    return tawfeer_attachment_image($thumb_id, $size, $attr);
+}
+
+/**
+ * Category image HTML with srcset.
+ *
+ * @param int    $term_id Term ID.
+ * @param string $size    Image size.
+ * @param array  $attr    img attributes.
+ * @return string
+ */
+function tawfeer_cat_image($term_id, $size = 'tawfeer_cat', $attr = array()) {
+    $term_id = (int) $term_id;
+    $thumb_id = tawfeer_get_cat_thumb_id($term_id);
+    $term     = $term_id ? get_term($term_id) : null;
+    $alt      = ($term && !is_wp_error($term)) ? $term->name : '';
+
+    $attr = wp_parse_args($attr, array(
+        'alt'      => $alt,
+        'loading'  => 'lazy',
+        'decoding' => 'async',
+        'sizes'    => '56px',
+    ));
+
+    $html = tawfeer_attachment_image($thumb_id, $size, $attr);
+    if ($html) {
+        return $html;
+    }
+
+    return sprintf(
+        '<img src="%s" alt="%s" width="56" height="56" loading="%s" decoding="%s"%s>',
+        esc_url(TAWFEER_URI . '/assets/images/main-logo.png'),
+        esc_attr($attr['alt']),
+        esc_attr($attr['loading']),
+        esc_attr($attr['decoding']),
+        !empty($attr['class']) ? ' class="' . esc_attr($attr['class']) . '"' : ''
+    );
+}
+
+/**
+ * Site logo HTML with srcset when from media library.
+ *
+ * @param array $attr img attributes.
+ * @return string
+ */
+function tawfeer_logo_image($attr = array()) {
+    $settings = tawfeer_get_settings();
+    $logo_id  = !empty($settings['logo_id']) ? (int) $settings['logo_id'] : 0;
+    if (!$logo_id && has_custom_logo()) {
+        $logo_id = (int) get_theme_mod('custom_logo');
+    }
+
+    $attr = wp_parse_args($attr, array(
+        'alt'      => 'توفير',
+        'loading'  => 'eager',
+        'decoding' => 'async',
+        'sizes'    => '52px',
+    ));
+
+    $html = tawfeer_attachment_image($logo_id, 'full', $attr);
+    if ($html) {
+        return $html;
+    }
+
+    return sprintf(
+        '<img src="%s" alt="%s" width="52" height="52" loading="%s" decoding="%s"%s>',
+        esc_url(tawfeer_logo_url()),
+        esc_attr($attr['alt']),
+        esc_attr($attr['loading']),
+        esc_attr($attr['decoding']),
+        !empty($attr['class']) ? ' class="' . esc_attr($attr['class']) . '"' : ''
+    );
 }
 
 /**

@@ -283,27 +283,63 @@ button,
 }
 .tf-tabs::-webkit-scrollbar { display: none; }
 .tf-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   white-space: nowrap;
-  padding: 10px 16px;
+  padding: 8px 14px 8px 12px;
   border-radius: 999px;
   background: rgba(255,255,255,0.7);
   border: 1px solid var(--brand-line);
   font-weight: 700;
   color: var(--brand-muted);
 }
+.tf-tab__icon {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  overflow: hidden;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(26, 77, 86, 0.08);
+  border: 1px solid rgba(26, 77, 86, 0.08);
+}
+.tf-tab__icon img,
+.tf-tab__icon svg {
+  width: 22px;
+  height: 22px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.tf-tab__icon svg {
+  width: 14px;
+  height: 14px;
+  color: var(--brand-primary);
+}
+.tf-tab__label {
+  line-height: 1.2;
+}
 .tf-tab.is-active {
   background: var(--brand-primary);
   border-color: var(--brand-primary);
   color: #fff;
-  box-shadow: 0 8px 18px rgba(26, 77, 86, 0.18);
+  box-shadow: 0 1px 4px rgba(26, 77, 86, 0.16);
+}
+.tf-tab.is-active .tf-tab__icon {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+.tf-tab.is-active .tf-tab__icon svg {
+  color: #fff;
 }
 @media (hover: hover) {
   .tf-tab:hover:not(.is-active) {
     color: var(--brand-primary);
     border-color: rgba(26, 77, 86, 0.28);
     background: #fff;
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px rgba(26, 77, 86, 0.08);
+    box-shadow: 0 1px 4px rgba(26, 77, 86, 0.08);
   }
   .tf-tab.is-active:hover {
     filter: brightness(1.06);

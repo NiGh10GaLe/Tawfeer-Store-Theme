@@ -79,7 +79,14 @@ if (is_wp_error($parents)) {
         <div class="tf-footer__top">
             <div class="tf-footer__brand">
                 <a class="tf-footer__logo" href="<?php echo esc_url(home_url('/')); ?>">
-                    <img src="<?php echo esc_url(tawfeer_logo_url()); ?>" alt="توفير" width="48" height="48">
+                    <?php
+                    echo tawfeer_logo_image(array( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                        'alt'    => 'توفير',
+                        'sizes'  => '48px',
+                        'width'  => 48,
+                        'height' => 48,
+                    ));
+                    ?>
                     <span>
                         <strong>توفير</strong>
                         <small>اطلب أوردرك يوصلك لباب البيت</small>

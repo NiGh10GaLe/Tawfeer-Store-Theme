@@ -63,6 +63,12 @@ function tawfeer_sanitize_settings($input) {
     $out['seo_home_keywords'] = isset($input['seo_home_keywords']) ? sanitize_text_field($input['seo_home_keywords']) : $defaults['seo_home_keywords'];
     $out['seo_og_image']      = isset($input['seo_og_image']) ? absint($input['seo_og_image']) : 0;
 
+    $out['media_optimize_enabled']  = !empty($input['media_optimize_enabled']) ? 1 : 0;
+    $out['media_convert_webp']      = !empty($input['media_convert_webp']) ? 1 : 0;
+    $out['media_size_threshold_kb'] = isset($input['media_size_threshold_kb']) ? max(50, absint($input['media_size_threshold_kb'])) : (int) $defaults['media_size_threshold_kb'];
+    $out['media_webp_quality']      = isset($input['media_webp_quality']) ? min(95, max(85, absint($input['media_webp_quality']))) : (int) $defaults['media_webp_quality'];
+    $out['media_max_dimension']     = isset($input['media_max_dimension']) ? max(0, absint($input['media_max_dimension'])) : (int) $defaults['media_max_dimension'];
+
     if (!$out['brand_primary']) {
         $out['brand_primary'] = $defaults['brand_primary'];
     }
@@ -85,6 +91,7 @@ function tawfeer_render_settings_page() {
         'shipping' => 'النطاق والتوصيل',
         'smtp'     => 'البريد و SMTP',
         'seo'      => 'السيو',
+        'media'    => 'معالجة الصور',
     );
 
     if (isset($_GET['tawfeer_test_mail']) && check_admin_referer('tawfeer_test_mail')) {
@@ -178,7 +185,7 @@ function tawfeer_render_settings_page() {
                 <p>
                     <a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin.php?page=tawfeer-settings&tab=smtp&tawfeer_test_mail=1'), 'tawfeer_test_mail')); ?>">إرسال بريد تجريبي</a>
                 </p>
-            <?php else : ?>
+            <?php elseif ($tab === 'seo') : ?>
                 <table class="form-table">
                     <tr><th>عنوان الصفحة الرئيسية</th><td><input type="text" class="large-text" name="tawfeer_settings[seo_home_title]" value="<?php echo esc_attr($s['seo_home_title']); ?>"></td></tr>
                     <tr><th>الوصف التعريفي</th><td><textarea class="large-text" rows="3" name="tawfeer_settings[seo_home_desc]"><?php echo esc_textarea($s['seo_home_desc']); ?></textarea></td></tr>
@@ -197,10 +204,69 @@ function tawfeer_render_settings_page() {
                         </td>
                     </tr>
                 </table>
+            <?php else : ?>
+                <?php
+                $imagick_ok = function_exists('tawfeer_media_imagick_ready') && tawfeer_media_imagick_ready();
+                ?>
+                <table class="form-table">
+                    <tr>
+                        <th>حالة السيرفر</th>
+                        <td>
+                            <?php if ($imagick_ok) : ?>
+                                <span style="color:#008a20;font-weight:600;">Imagick متاح ويدعم WebP — النظام جاهز.</span>
+                            <?php else : ?>
+                                <span style="color:#b32d2e;font-weight:600;">Imagick أو دعم WebP غير متاح. الرفع سيعمل بسلوك ووردبريس الافتراضي بدون تحويل.</span>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>تفعيل معالجة الصور</th>
+                        <td>
+                            <label>
+                                <input type="hidden" name="tawfeer_settings[media_optimize_enabled]" value="0">
+                                <input type="checkbox" name="tawfeer_settings[media_optimize_enabled]" value="1" <?php checked(!empty($s['media_optimize_enabled'])); ?>>
+                                تفعيل التحويل والضغط عند رفع الوسائط
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>التحويل إلى WebP</th>
+                        <td>
+                            <label>
+                                <input type="hidden" name="tawfeer_settings[media_convert_webp]" value="0">
+                                <input type="checkbox" name="tawfeer_settings[media_convert_webp]" value="1" <?php checked(!empty($s['media_convert_webp'])); ?>>
+                                استبدال JPEG/PNG بـ WebP (بما فيها الصور الأصغر من حد الحجم)
+                            </label>
+                            <p class="description">لا يتم تحويل SVG أو GIF أو الصور المتحركة.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>حد الحجم للضغط (KB)</th>
+                        <td>
+                            <input type="number" min="50" step="1" class="small-text" name="tawfeer_settings[media_size_threshold_kb]" value="<?php echo esc_attr($s['media_size_threshold_kb']); ?>">
+                            <p class="description">إذا تجاوز الملف هذا الحد بعد التحويل يُعاد ترميزه بجودة عالية، مع احترام أقصى بُعد إن وُجد.</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>جودة WebP</th>
+                        <td>
+                            <input type="number" min="85" max="95" step="1" class="small-text" name="tawfeer_settings[media_webp_quality]" value="<?php echo esc_attr($s['media_webp_quality']); ?>">
+                            <p class="description">من 85 إلى 95 — الافتراضي 90 (فقدان بسيط جداً).</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th>أقصى بُعد للصورة (px)</th>
+                        <td>
+                            <input type="number" min="0" step="1" class="small-text" name="tawfeer_settings[media_max_dimension]" value="<?php echo esc_attr($s['media_max_dimension']); ?>">
+                            <p class="description">0 = بدون تصغير أبعاد. القيمة الافتراضية 2048 تقلل الصور الضخمة مع الحفاظ على الجودة.</p>
+                        </td>
+                    </tr>
+                </table>
             <?php endif; ?>
 
             <?php
             // Persist fields from other tabs so saving one tab doesn't wipe others.
+            $media_keys = array('media_optimize_enabled', 'media_convert_webp', 'media_size_threshold_kb', 'media_webp_quality', 'media_max_dimension');
             foreach ($s as $key => $val) {
                 if ($tab === 'brand' && in_array($key, array('logo_id', 'brand_primary', 'brand_accent', 'phone', 'whatsapp', 'copyright_text'), true)) {
                     continue;
@@ -212,6 +278,9 @@ function tawfeer_render_settings_page() {
                     continue;
                 }
                 if ($tab === 'seo' && in_array($key, array('seo_home_title', 'seo_home_desc', 'seo_home_keywords', 'seo_og_image'), true)) {
+                    continue;
+                }
+                if ($tab === 'media' && in_array($key, $media_keys, true)) {
                     continue;
                 }
                 if ($key === 'smtp_pass') {

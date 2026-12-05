@@ -33,10 +33,27 @@ if ($current instanceof WP_Term) {
 <section class="tf-cats">
     <div class="tf-container">
         <div class="tf-tabs" role="tablist">
-            <a class="tf-tab <?php echo !$active_parent ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/')); ?>">الكل</a>
+            <a class="tf-tab <?php echo !$active_parent ? 'is-active' : ''; ?>" href="<?php echo esc_url(home_url('/')); ?>">
+                <span class="tf-tab__icon" aria-hidden="true">
+                    <?php tawfeer_the_icon('layout-grid', array('size' => 16)); ?>
+                </span>
+                <span class="tf-tab__label">الكل</span>
+            </a>
             <?php foreach ($parents as $parent) : ?>
                 <a class="tf-tab <?php echo $active_parent === (int) $parent->term_id ? 'is-active' : ''; ?>" href="<?php echo esc_url(get_term_link($parent)); ?>">
-                    <?php echo esc_html($parent->name); ?>
+                    <span class="tf-tab__icon">
+                        <?php
+                        echo tawfeer_cat_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                            $parent->term_id,
+                            'tawfeer_cat',
+                            array(
+                                'sizes' => '22px',
+                                'alt'   => '',
+                            )
+                        );
+                        ?>
+                    </span>
+                    <span class="tf-tab__label"><?php echo esc_html($parent->name); ?></span>
                 </a>
             <?php endforeach; ?>
         </div>
@@ -63,7 +80,16 @@ if ($current instanceof WP_Term) {
                             <?php foreach ($children as $child) : ?>
                                 <a class="tf-cat-chip <?php echo ($current && (int) $current->term_id === (int) $child->term_id) ? 'is-active' : ''; ?>" href="<?php echo esc_url(get_term_link($child)); ?>">
                                     <span class="tf-cat-chip__media">
-                                        <img src="<?php echo esc_url(tawfeer_get_cat_thumb($child->term_id)); ?>" alt="" width="56" height="56" loading="lazy">
+                                        <?php
+                                        echo tawfeer_cat_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped by wp_get_attachment_image().
+                                            $child->term_id,
+                                            'tawfeer_cat',
+                                            array(
+                                                'sizes'   => '56px',
+                                                'class'   => '',
+                                            )
+                                        );
+                                        ?>
                                     </span>
                                     <span class="tf-cat-chip__label"><?php echo esc_html($child->name); ?></span>
                                 </a>

@@ -13,13 +13,21 @@ while (have_posts()) :
     $base     = tawfeer_get_product_base_price($id);
     $unit     = get_post_meta($id, '_tawfeer_unit', true);
     $in_stock = tawfeer_product_in_stock($id);
-    $thumb    = get_the_post_thumbnail_url($id, 'large') ?: TAWFEER_URI . '/assets/images/main-logo.png';
     $on_sale  = $base > 0 && $price < $base;
     ?>
     <section class="tf-single">
         <div class="tf-container tf-single__grid">
             <div class="tf-single__media">
-                <img src="<?php echo esc_url($thumb); ?>" alt="<?php the_title_attribute(); ?>">
+                <?php
+                echo tawfeer_product_image( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                    $id,
+                    'large',
+                    array(
+                        'loading' => 'eager',
+                        'sizes'   => '(max-width: 768px) 92vw, 520px',
+                    )
+                );
+                ?>
             </div>
             <div class="tf-single__info">
                 <h1><?php the_title(); ?></h1>

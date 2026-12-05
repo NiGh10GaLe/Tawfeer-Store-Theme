@@ -79,9 +79,13 @@ function tawfeer_ajax_search() {
             'name'  => get_the_title(),
             'price' => tawfeer_get_product_price($id),
             'unit'  => (string) get_post_meta($id, '_tawfeer_unit', true),
-            'thumb' => get_the_post_thumbnail_url($id, 'thumbnail') ?: '',
-            'url'   => get_permalink($id),
-            'stock' => tawfeer_product_in_stock($id),
+            'thumb'      => get_the_post_thumbnail_url($id, 'thumbnail') ?: '',
+            'thumb_html' => tawfeer_product_image($id, 'thumbnail', array(
+                'sizes' => '48px',
+                'alt'   => get_the_title($id),
+            )),
+            'url'        => get_permalink($id),
+            'stock'      => tawfeer_product_in_stock($id),
         );
     }
     wp_reset_postdata();

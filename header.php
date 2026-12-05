@@ -23,7 +23,14 @@ $phone    = $settings['phone'];
 <header class="tf-header" id="tf-header">
     <div class="tf-container tf-header__inner">
         <a class="tf-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="توفير">
-            <img src="<?php echo esc_url(tawfeer_logo_url()); ?>" alt="توفير — Tawfeer" width="52" height="52">
+            <?php
+            echo tawfeer_logo_image(array( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+                'alt'    => 'توفير — Tawfeer',
+                'sizes'  => '52px',
+                'width'  => 52,
+                'height' => 52,
+            ));
+            ?>
             <span class="tf-logo__text">
                 <strong>توفير</strong>
                 <small>اطلب أوردرك يوصلك لباب البيت</small>

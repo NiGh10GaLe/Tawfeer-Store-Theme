@@ -106,7 +106,7 @@
       } else {
         itemsEl.innerHTML = cart.items.map((item) => `
           <div class="tf-cart-line" data-product-id="${item.id}">
-            <img src="${item.thumb || ''}" alt="">
+            ${item.thumb_html || (item.thumb ? '<img src="' + item.thumb + '" alt="" loading="lazy" decoding="async">' : '')}
             <div>
               <strong>${item.name}</strong>
               <div>${money(item.price)}${item.unit ? ' / ' + item.unit : ''}</div>
@@ -222,7 +222,7 @@
         } else {
           searchResults.innerHTML = items.map((item) => `
             <a class="tf-search__item" href="${item.url}">
-              <img src="${item.thumb || ''}" alt="">
+              ${item.thumb_html || (item.thumb ? '<img src="' + item.thumb + '" alt="" loading="lazy" decoding="async">' : '')}
               <div><strong>${item.name}</strong><small>${item.unit || ''}</small></div>
               <span>${money(item.price)}</span>
             </a>
