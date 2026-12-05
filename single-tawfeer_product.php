@@ -31,15 +31,18 @@ while (have_posts()) :
                 <div class="tf-content"><?php the_content(); ?></div>
                 <?php if ($in_stock) : ?>
                     <div class="tf-qty tf-qty--lg" data-qty-wrap data-product-id="<?php echo esc_attr($id); ?>">
-                        <button type="button" class="tf-qty__add tf-btn tf-btn--primary" data-add>+ أضف للسلة</button>
+                        <button type="button" class="tf-qty__add tf-btn tf-btn--primary" data-add>
+                            <?php tawfeer_the_icon('shopping-basket', array('size' => 18)); ?>
+                            <span>أضف للسلة</span>
+                        </button>
                         <div class="tf-qty__controls" hidden>
-                            <button type="button" data-dec>−</button>
+                            <button type="button" data-dec aria-label="تقليل"><?php tawfeer_the_icon('minus', array('size' => 16)); ?></button>
                             <span data-qty>1</span>
-                            <button type="button" data-inc>+</button>
+                            <button type="button" data-inc aria-label="زيادة"><?php tawfeer_the_icon('plus', array('size' => 16)); ?></button>
                         </div>
                     </div>
                 <?php else : ?>
-                    <p class="tf-muted">هذا المنتج غير متوفر حالياً.</p>
+                    <p class="tf-muted tf-inline-icon"><?php tawfeer_the_icon('circle-x', array('size' => 16)); ?> <span>هذا المنتج غير متوفر حالياً.</span></p>
                 <?php endif; ?>
             </div>
         </div>

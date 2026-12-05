@@ -31,14 +31,22 @@ $phone    = $settings['phone'];
         </a>
 
         <div class="tf-search" id="tf-search">
+            <span class="tf-search__icon" aria-hidden="true"><?php tawfeer_the_icon('search', array('size' => 18)); ?></span>
             <input type="search" id="tf-search-input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
             <div class="tf-search__results" id="tf-search-results" hidden></div>
         </div>
 
         <div class="tf-header__actions">
-            <a class="tf-icon-btn" href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">طلباتي</a>
-            <a class="tf-icon-btn tf-icon-btn--phone" href="tel:<?php echo esc_attr($phone); ?>"><?php echo esc_html($phone); ?></a>
+            <a class="tf-icon-btn" href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">
+                <?php tawfeer_the_icon('package', array('size' => 18)); ?>
+                <span>طلباتي</span>
+            </a>
+            <a class="tf-icon-btn tf-icon-btn--phone" href="tel:<?php echo esc_attr($phone); ?>">
+                <?php tawfeer_the_icon('phone', array('size' => 18)); ?>
+                <span><?php echo esc_html($phone); ?></span>
+            </a>
             <button type="button" class="tf-cart-toggle" id="tf-cart-toggle" aria-label="السلة">
+                <?php tawfeer_the_icon('shopping-basket', array('size' => 18)); ?>
                 <span class="tf-cart-toggle__label">السلة</span>
                 <span class="tf-cart-badge" id="tf-cart-badge">0</span>
             </button>

@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAWFEER_VERSION', '1.0.7');
+define('TAWFEER_VERSION', '1.1.0');
 define('TAWFEER_DIR', get_template_directory());
 define('TAWFEER_URI', get_template_directory_uri());
 
@@ -108,10 +108,19 @@ function tawfeer_enqueue_assets() {
         true
     );
 
+    // Lucide Icons — MIT, ~26k GitHub stars. Pinned version for stability.
+    wp_enqueue_script(
+        'lucide-icons',
+        'https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js',
+        array(),
+        '0.469.0',
+        true
+    );
+
     wp_enqueue_script(
         'tawfeer-app',
         TAWFEER_URI . '/assets/js/app.js',
-        array('embla-carousel'),
+        array('embla-carousel', 'lucide-icons'),
         TAWFEER_VERSION,
         true
     );

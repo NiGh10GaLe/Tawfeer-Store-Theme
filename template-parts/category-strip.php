@@ -56,7 +56,7 @@ if ($current instanceof WP_Term) {
                 ?>
                 <div class="tf-cat-slider" data-cat-slider>
                     <button type="button" class="tf-cat-slider__nav" data-cat-prev aria-label="السابق" hidden>
-                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <?php tawfeer_the_icon('chevron-right', array('size' => 18)); ?>
                     </button>
                     <div class="tf-cat-slider__viewport" data-cat-viewport>
                         <div class="tf-cat-strip" data-cat-track>
@@ -69,7 +69,7 @@ if ($current instanceof WP_Term) {
                         </div>
                     </div>
                     <button type="button" class="tf-cat-slider__nav" data-cat-next aria-label="التالي" hidden>
-                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        <?php tawfeer_the_icon('chevron-left', array('size' => 18)); ?>
                     </button>
                 </div>
             <?php endif;

@@ -19,38 +19,50 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
 <section class="tf-checkout">
     <div class="tf-container tf-checkout__grid">
         <div class="tf-checkout__form-wrap">
-            <h1>إتمام الطلب</h1>
-            <div class="tf-alert"><?php echo esc_html($settings['shipping_note']); ?></div>
+            <h1 class="tf-page-title">
+                <?php tawfeer_the_icon('check-circle', array('size' => 26)); ?>
+                <span>إتمام الطلب</span>
+            </h1>
+            <div class="tf-alert">
+                <?php tawfeer_the_icon('truck', array('size' => 18)); ?>
+                <span><?php echo esc_html($settings['shipping_note']); ?></span>
+            </div>
 
             <div class="tf-geo-badges">
-                <span>الدولة: <?php echo esc_html($settings['country']); ?></span>
-                <span>المحافظة: <?php echo esc_html($settings['governorate']); ?></span>
-                <span>القرية: <?php echo esc_html($settings['village']); ?></span>
+                <span class="tf-inline-icon"><?php tawfeer_the_icon('globe', array('size' => 14)); ?> الدولة: <?php echo esc_html($settings['country']); ?></span>
+                <span class="tf-inline-icon"><?php tawfeer_the_icon('map', array('size' => 14)); ?> المحافظة: <?php echo esc_html($settings['governorate']); ?></span>
+                <span class="tf-inline-icon"><?php tawfeer_the_icon('map-pin', array('size' => 14)); ?> القرية: <?php echo esc_html($settings['village']); ?></span>
             </div>
 
             <form id="tf-checkout-form" class="tf-form" novalidate>
                 <div class="tf-form__row">
-                    <label>الاسم الأول
+                    <label><span class="tf-inline-icon"><?php tawfeer_the_icon('user', array('size' => 14)); ?> الاسم الأول</span>
                         <input type="text" name="first_name" value="<?php echo esc_attr($first); ?>" required>
                     </label>
-                    <label>الاسم الأخير
+                    <label><span class="tf-inline-icon"><?php tawfeer_the_icon('user', array('size' => 14)); ?> الاسم الأخير</span>
                         <input type="text" name="last_name" value="<?php echo esc_attr($last); ?>" required>
                     </label>
                 </div>
-                <label>رقم التليفون
+                <label><span class="tf-inline-icon"><?php tawfeer_the_icon('phone', array('size' => 14)); ?> رقم التليفون</span>
                     <input type="tel" name="phone" value="<?php echo esc_attr($phone); ?>" placeholder="01xxxxxxxxx" required>
                 </label>
-                <label>تفاصيل العنوان بالكامل
+                <label><span class="tf-inline-icon"><?php tawfeer_the_icon('home', array('size' => 14)); ?> تفاصيل العنوان بالكامل</span>
                     <textarea name="address" rows="3" placeholder="الشارع، رقم المنزل، علامة مميزة" required><?php echo esc_textarea($address); ?></textarea>
                 </label>
-                <p class="tf-muted">الدفع عند الاستلام (COD) — رسوم التوصيل <?php echo esc_html(tawfeer_money($settings['shipping_fee'])); ?></p>
-                <button type="submit" class="tf-btn tf-btn--primary tf-btn--block" id="tf-place-order">تأكيد الطلب</button>
+                <p class="tf-muted tf-inline-icon">
+                    <?php tawfeer_the_icon('coins', array('size' => 16)); ?>
+                    <span>الدفع عند الاستلام (COD) — رسوم التوصيل <?php echo esc_html(tawfeer_money($settings['shipping_fee'])); ?></span>
+                </p>
+                <button type="submit" class="tf-btn tf-btn--primary tf-btn--block" id="tf-place-order">
+                    <?php tawfeer_the_icon('send', array('size' => 18)); ?>
+                    <span>تأكيد الطلب</span>
+                </button>
                 <p class="tf-form__msg" id="tf-checkout-msg" hidden></p>
             </form>
         </div>
 
         <aside class="tf-checkout__summary">
-            <h2>ملخص الطلب</h2>
+            <h2 class="tf-inline-icon"><?php tawfeer_the_icon('receipt', array('size' => 18)); ?> <span>ملخص الطلب</span></h2>
             <div id="tf-checkout-items"></div>
             <div class="tf-summary-row"><span>المجموع</span><strong id="tf-co-subtotal">0 ج.م</strong></div>
             <div class="tf-summary-row"><span>التوصيل</span><strong id="tf-co-shipping">0 ج.م</strong></div>

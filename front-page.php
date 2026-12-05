@@ -13,7 +13,8 @@ get_template_part('template-parts/category-strip');
 <section class="tf-hero-note">
     <div class="tf-container">
         <div class="tf-alert">
-            <?php echo esc_html($settings['shipping_note']); ?>
+            <?php tawfeer_the_icon('truck', array('size' => 18)); ?>
+            <span><?php echo esc_html($settings['shipping_note']); ?></span>
         </div>
     </div>
 </section>
@@ -40,7 +41,7 @@ get_template_part('template-parts/category-strip');
                 endwhile;
                 wp_reset_postdata();
             else :
-                echo '<p class="tf-muted">جاري تجهيز المنتجات قريباً.</p>';
+                echo '<div class="tf-empty tf-empty--page"><i data-lucide="package-open" class="tf-icon tf-empty__icon" width="40" height="40" aria-hidden="true"></i><p class="tf-muted">جاري تجهيز المنتجات قريباً.</p></div>';
             endif;
             ?>
         </div>

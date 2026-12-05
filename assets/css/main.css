@@ -78,6 +78,65 @@ button,
 .tf-main { padding-bottom: calc(96px + var(--safe-bottom)); min-height: 60vh; }
 .tf-muted { color: var(--brand-muted); }
 
+/* Lucide icons */
+.tf-icon {
+  width: 1.15em;
+  height: 1.15em;
+  stroke-width: 2;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  color: currentColor;
+}
+.tf-inline-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tf-page-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  color: var(--brand-primary);
+}
+.tf-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 18px 8px;
+}
+.tf-empty--page { padding: 36px 12px; }
+.tf-empty__icon {
+  width: 40px !important;
+  height: 40px !important;
+  color: var(--brand-primary);
+  opacity: 0.72;
+}
+.tf-btn,
+.tf-qty__add,
+.tf-icon-btn,
+.tf-cart-toggle,
+.tf-footer__call,
+.tf-footer__wa,
+.tf-drawer__head h2,
+.tf-footer__col h3,
+.tf-footer__col a,
+.tf-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.tf-btn--block { justify-content: center; }
+.tf-drawer__head h2 { margin: 0; }
+.tf-qty__add { justify-content: center; }
+.tf-qty__controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 /* Header */
 .tf-header {
   position: sticky;
@@ -119,12 +178,23 @@ button,
 }
 
 .tf-search { position: relative; }
+.tf-search__icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--brand-muted);
+  pointer-events: none;
+  z-index: 1;
+  display: inline-flex;
+}
 .tf-search input {
   width: 100%;
   border: 1px solid var(--brand-line);
   background: #fff;
   border-radius: 999px;
   padding: 12px 16px;
+  padding-inline-start: 42px;
   outline: none;
   transition:
     border-color var(--dur) var(--ease-soft),
@@ -347,7 +417,9 @@ button,
   padding: 12px 16px;
   font-weight: 600;
   color: #6b3e16;
+  width: 100%;
 }
+.tf-alert .tf-icon { color: var(--brand-accent); flex-shrink: 0; }
 .tf-alert--success {
   background: #ecfdf5; border-color: #a7f3d0; color: #065f46; border-right-color: #059669;
 }

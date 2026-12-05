@@ -34,17 +34,31 @@ if (is_wp_error($parents)) {
     <div class="tf-drawer__overlay" data-close-cart></div>
     <div class="tf-drawer__panel" role="dialog" aria-label="سلة المشتريات">
         <div class="tf-drawer__head">
-            <h2>سلتك</h2>
-            <button type="button" class="tf-drawer__close" data-close-cart aria-label="إغلاق">×</button>
+            <h2>
+                <?php tawfeer_the_icon('shopping-basket', array('size' => 20)); ?>
+                <span>سلتك</span>
+            </h2>
+            <button type="button" class="tf-drawer__close" data-close-cart aria-label="إغلاق">
+                <?php tawfeer_the_icon('x', array('size' => 20)); ?>
+            </button>
         </div>
         <div class="tf-drawer__body" id="tf-cart-items">
-            <p class="tf-muted">السلة فارغة</p>
+            <div class="tf-empty">
+                <?php tawfeer_the_icon('shopping-basket', array('class' => 'tf-empty__icon', 'size' => 36)); ?>
+                <p class="tf-muted">السلة فارغة</p>
+            </div>
         </div>
         <div class="tf-drawer__foot" id="tf-cart-summary">
             <div class="tf-summary-row"><span>المجموع</span><strong id="tf-cart-subtotal">0 ج.م</strong></div>
-            <div class="tf-summary-row"><span>التوصيل</span><strong id="tf-cart-shipping">0 ج.م</strong></div>
+            <div class="tf-summary-row">
+                <span class="tf-inline-icon"><?php tawfeer_the_icon('truck', array('size' => 16)); ?> التوصيل</span>
+                <strong id="tf-cart-shipping">0 ج.م</strong>
+            </div>
             <div class="tf-summary-row tf-summary-row--total"><span>الإجمالي</span><strong id="tf-cart-total">0 ج.م</strong></div>
-            <a class="tf-btn tf-btn--primary tf-btn--block" id="tf-checkout-btn" href="<?php echo esc_url(tawfeer_get_page_url('checkout')); ?>">إتمام الطلب</a>
+            <a class="tf-btn tf-btn--primary tf-btn--block" id="tf-checkout-btn" href="<?php echo esc_url(tawfeer_get_page_url('checkout')); ?>">
+                <?php tawfeer_the_icon('check-circle', array('size' => 18)); ?>
+                <span>إتمام الطلب</span>
+            </a>
         </div>
     </div>
 </aside>
@@ -54,7 +68,10 @@ if (is_wp_error($parents)) {
         <strong id="tf-mobile-count">0 أصناف</strong>
         <span id="tf-mobile-total">0 ج.م</span>
     </div>
-    <button type="button" class="tf-btn tf-btn--accent" id="tf-mobile-open-cart">عرض السلة</button>
+    <button type="button" class="tf-btn tf-btn--accent" id="tf-mobile-open-cart">
+        <?php tawfeer_the_icon('shopping-basket', array('size' => 18)); ?>
+        <span>عرض السلة</span>
+    </button>
 </div>
 
 <footer class="tf-footer">
@@ -71,16 +88,25 @@ if (is_wp_error($parents)) {
                 <p class="tf-footer__lead">مواد غذائية ومنظفات وورقيات بتوصيل سريع داخل البرامون.</p>
                 <div class="tf-footer__actions">
                     <?php if ($phone) : ?>
-                        <a class="tf-footer__call" href="tel:<?php echo esc_attr($phone); ?>"><?php echo esc_html($phone); ?></a>
+                        <a class="tf-footer__call" href="tel:<?php echo esc_attr($phone); ?>">
+                            <?php tawfeer_the_icon('phone', array('size' => 16)); ?>
+                            <span><?php echo esc_html($phone); ?></span>
+                        </a>
                     <?php endif; ?>
                     <?php if ($wa_digits) : ?>
-                        <a class="tf-footer__wa" href="https://wa.me/<?php echo esc_attr($wa_digits); ?>" target="_blank" rel="noopener">واتساب</a>
+                        <a class="tf-footer__wa" href="https://wa.me/<?php echo esc_attr($wa_digits); ?>" target="_blank" rel="noopener">
+                            <?php tawfeer_the_icon('message-circle', array('size' => 16)); ?>
+                            <span>واتساب</span>
+                        </a>
                     <?php endif; ?>
                 </div>
             </div>
 
             <nav class="tf-footer__col" aria-label="أقسام المتجر">
-                <h3>الأقسام</h3>
+                <h3>
+                    <?php tawfeer_the_icon('layout-grid', array('size' => 16)); ?>
+                    <span>الأقسام</span>
+                </h3>
                 <ul>
                     <?php if (!empty($parents)) : ?>
                         <?php foreach ($parents as $parent) : ?>
@@ -93,20 +119,50 @@ if (is_wp_error($parents)) {
             </nav>
 
             <nav class="tf-footer__col" aria-label="روابط سريعة">
-                <h3>حسابك</h3>
+                <h3>
+                    <?php tawfeer_the_icon('user', array('size' => 16)); ?>
+                    <span>حسابك</span>
+                </h3>
                 <ul>
-                    <li><a href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">طلباتي</a></li>
-                    <li><a href="<?php echo esc_url(tawfeer_get_page_url('checkout')); ?>">إتمام الطلب</a></li>
-                    <li><a href="<?php echo esc_url(home_url('/')); ?>">تسوق الآن</a></li>
+                    <li>
+                        <a href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">
+                            <?php tawfeer_the_icon('package', array('size' => 14)); ?>
+                            <span>طلباتي</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?php echo esc_url(tawfeer_get_page_url('checkout')); ?>">
+                            <?php tawfeer_the_icon('check-circle', array('size' => 14)); ?>
+                            <span>إتمام الطلب</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="<?php echo esc_url(home_url('/')); ?>">
+                            <?php tawfeer_the_icon('store', array('size' => 14)); ?>
+                            <span>تسوق الآن</span>
+                        </a>
+                    </li>
                 </ul>
             </nav>
 
             <div class="tf-footer__col">
-                <h3>التوصيل</h3>
+                <h3>
+                    <?php tawfeer_the_icon('truck', array('size' => 16)); ?>
+                    <span>التوصيل</span>
+                </h3>
                 <ul class="tf-footer__meta">
-                    <li><?php echo esc_html($settings['village'] . '، ' . $settings['governorate']); ?></li>
-                    <li>رسوم التوصيل <?php echo esc_html(tawfeer_money((float) $settings['shipping_fee'])); ?></li>
-                    <li>الدفع عند الاستلام</li>
+                    <li class="tf-inline-icon">
+                        <?php tawfeer_the_icon('map-pin', array('size' => 14)); ?>
+                        <span><?php echo esc_html($settings['village'] . '، ' . $settings['governorate']); ?></span>
+                    </li>
+                    <li class="tf-inline-icon">
+                        <?php tawfeer_the_icon('banknote', array('size' => 14)); ?>
+                        <span>رسوم التوصيل <?php echo esc_html(tawfeer_money((float) $settings['shipping_fee'])); ?></span>
+                    </li>
+                    <li class="tf-inline-icon">
+                        <?php tawfeer_the_icon('coins', array('size' => 14)); ?>
+                        <span>الدفع عند الاستلام</span>
+                    </li>
                 </ul>
             </div>
         </div>

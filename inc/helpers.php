@@ -234,6 +234,40 @@ function tawfeer_get_cat_thumb($term_id, $size = 'tawfeer_cat') {
 }
 
 /**
+ * Render a Lucide icon placeholder (hydrated on the front end).
+ *
+ * @param string $name Lucide icon name (e.g. shopping-basket).
+ * @param array  $args {
+ *   @type string $class Extra CSS classes.
+ *   @type int    $size  Pixel size (default 20).
+ * }
+ * @return string
+ */
+function tawfeer_icon($name, $args = array()) {
+    $class = isset($args['class']) ? (string) $args['class'] : '';
+    $size  = isset($args['size']) ? (int) $args['size'] : 20;
+    if ($size <= 0) {
+        $size = 20;
+    }
+    $classes = trim('tf-icon ' . $class);
+
+    return sprintf(
+        '<i data-lucide="%s" class="%s" width="%d" height="%d" aria-hidden="true"></i>',
+        esc_attr($name),
+        esc_attr($classes),
+        $size,
+        $size
+    );
+}
+
+/**
+ * Echo a Lucide icon.
+ */
+function tawfeer_the_icon($name, $args = array()) {
+    echo tawfeer_icon($name, $args); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in tawfeer_icon().
+}
+
+/**
  * Logo URL.
  */
 function tawfeer_logo_url() {

@@ -14,9 +14,15 @@ if (!is_user_logged_in()) :
     ?>
     <section class="tf-orders">
         <div class="tf-container">
-            <h1>طلباتي</h1>
-            <p class="tf-muted">سجّل دخولك برقم التليفون عبر إتمام طلب جديد، أو تواصل معنا لو عندك طلب سابق.</p>
-            <a class="tf-btn tf-btn--primary" href="<?php echo esc_url(home_url('/')); ?>">تسوق الآن</a>
+            <h1 class="tf-page-title"><?php tawfeer_the_icon('package', array('size' => 26)); ?> <span>طلباتي</span></h1>
+            <div class="tf-empty tf-empty--page">
+                <?php tawfeer_the_icon('log-in', array('class' => 'tf-empty__icon', 'size' => 40)); ?>
+                <p class="tf-muted">سجّل دخولك برقم التليفون عبر إتمام طلب جديد، أو تواصل معنا لو عندك طلب سابق.</p>
+                <a class="tf-btn tf-btn--primary" href="<?php echo esc_url(home_url('/')); ?>">
+                    <?php tawfeer_the_icon('store', array('size' => 18)); ?>
+                    <span>تسوق الآن</span>
+                </a>
+            </div>
         </div>
     </section>
     <?php
@@ -33,13 +39,19 @@ else :
     ?>
     <section class="tf-orders">
         <div class="tf-container">
-            <h1>طلباتي</h1>
+            <h1 class="tf-page-title"><?php tawfeer_the_icon('package', array('size' => 26)); ?> <span>طلباتي</span></h1>
             <?php if (isset($_GET['order'])) : ?>
-                <div class="tf-alert tf-alert--success">تم استلام طلبك رقم #<?php echo esc_html(sanitize_text_field(wp_unslash($_GET['order']))); ?> بنجاح.</div>
+                <div class="tf-alert tf-alert--success">
+                    <?php tawfeer_the_icon('check-circle', array('size' => 18)); ?>
+                    <span>تم استلام طلبك رقم #<?php echo esc_html(sanitize_text_field(wp_unslash($_GET['order']))); ?> بنجاح.</span>
+                </div>
             <?php endif; ?>
 
             <?php if (empty($orders)) : ?>
-                <p class="tf-muted">لسه ما عملتش أي طلبات.</p>
+                <div class="tf-empty tf-empty--page">
+                    <?php tawfeer_the_icon('package-open', array('class' => 'tf-empty__icon', 'size' => 40)); ?>
+                    <p class="tf-muted">لسه ما عملتش أي طلبات.</p>
+                </div>
             <?php else : ?>
                 <div class="tf-orders__list">
                     <?php foreach ($orders as $order) :

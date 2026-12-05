@@ -6,6 +6,19 @@
   const money = (n) => Number(n || 0).toFixed(2) + ' ' + tawfeerData.currency;
   const state = { cart: null, searchTimer: null };
 
+  function icon(name, className) {
+    const cls = className ? 'tf-icon ' + className : 'tf-icon';
+    return '<i data-lucide="' + name + '" class="' + cls + '" aria-hidden="true"></i>';
+  }
+
+  function refreshIcons(root) {
+    if (typeof lucide === 'undefined' || typeof lucide.createIcons !== 'function') return;
+    lucide.createIcons({
+      attrs: { 'stroke-width': 2 },
+      root: root || document,
+    });
+  }
+
   async function api(action, payload = {}, method = 'POST') {
     const body = new FormData();
     body.append('action', action);
@@ -89,7 +102,7 @@
 
     if (itemsEl) {
       if (!cart.items.length) {
-        itemsEl.innerHTML = '<p class="tf-muted">' + tawfeerData.i18n.emptyCart + '</p>';
+        itemsEl.innerHTML = '<div class="tf-empty">' + icon('shopping-basket', 'tf-empty__icon') + '<p class="tf-muted">' + tawfeerData.i18n.emptyCart + '</p></div>';
       } else {
         itemsEl.innerHTML = cart.items.map((item) => `
           <div class="tf-cart-line" data-product-id="${item.id}">
@@ -98,9 +111,9 @@
               <strong>${item.name}</strong>
               <div>${money(item.price)}${item.unit ? ' / ' + item.unit : ''}</div>
               <div class="tf-qty__controls" style="margin-top:8px;max-width:140px;">
-                <button type="button" data-cart-dec>−</button>
+                <button type="button" data-cart-dec aria-label="تقليل">${icon('minus')}</button>
                 <span>${item.qty}</span>
-                <button type="button" data-cart-inc>+</button>
+                <button type="button" data-cart-inc aria-label="زيادة">${icon('plus')}</button>
               </div>
             </div>
             <strong>${money(item.line)}</strong>
@@ -113,7 +126,7 @@
     if (coItems) {
       coItems.innerHTML = cart.items.length
         ? cart.items.map((item) => `<div class="tf-summary-row"><span>${item.name} × ${item.qty}</span><strong>${money(item.line)}</strong></div>`).join('')
-        : '<p class="tf-muted">' + tawfeerData.i18n.emptyCart + '</p>';
+        : '<div class="tf-empty">' + icon('shopping-basket', 'tf-empty__icon') + '<p class="tf-muted">' + tawfeerData.i18n.emptyCart + '</p></div>';
       const a = document.getElementById('tf-co-subtotal');
       const b = document.getElementById('tf-co-shipping');
       const c = document.getElementById('tf-co-total');
@@ -123,6 +136,8 @@
     }
 
     syncQtyUI();
+    refreshIcons(itemsEl || document);
+    if (coItems) refreshIcons(coItems);
   }
 
   async function refreshCart() {
@@ -203,7 +218,7 @@
         const json = await api('tawfeer_search', { q }, 'GET');
         const items = json?.data?.items || [];
         if (!items.length) {
-          searchResults.innerHTML = '<div class="tf-search__item"><div>' + tawfeerData.i18n.searchEmpty + '</div></div>';
+          searchResults.innerHTML = '<div class="tf-search__item"><div class="tf-inline-icon">' + icon('search-x') + '<span>' + tawfeerData.i18n.searchEmpty + '</span></div></div>';
         } else {
           searchResults.innerHTML = items.map((item) => `
             <a class="tf-search__item" href="${item.url}">
@@ -214,6 +229,7 @@
           `).join('');
         }
         searchResults.hidden = false;
+        refreshIcons(searchResults);
       }, 220);
     });
     document.addEventListener('click', (e) => {
@@ -298,5 +314,6 @@
 
   document.querySelectorAll('[data-cat-slider]').forEach(initCatSlider);
 
+  refreshIcons();
   refreshCart();
 })();

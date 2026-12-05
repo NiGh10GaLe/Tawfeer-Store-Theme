@@ -41,11 +41,14 @@ $on_sale = $base > 0 && $price > 0 && $price < $base;
         </div>
         <?php if ($in_stock) : ?>
             <div class="tf-qty" data-qty-wrap data-product-id="<?php echo esc_attr($id); ?>">
-                <button type="button" class="tf-qty__add" data-add>+</button>
+                <button type="button" class="tf-qty__add" data-add>
+                    <?php tawfeer_the_icon('plus', array('size' => 16)); ?>
+                    <span>أضف</span>
+                </button>
                 <div class="tf-qty__controls" hidden>
-                    <button type="button" data-dec aria-label="تقليل">−</button>
+                    <button type="button" data-dec aria-label="تقليل"><?php tawfeer_the_icon('minus', array('size' => 16)); ?></button>
                     <span data-qty>1</span>
-                    <button type="button" data-inc aria-label="زيادة">+</button>
+                    <button type="button" data-inc aria-label="زيادة"><?php tawfeer_the_icon('plus', array('size' => 16)); ?></button>
                 </div>
             </div>
         <?php else : ?>

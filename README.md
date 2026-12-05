@@ -8,6 +8,7 @@
 - Classic Editor فقط كإضافة مساعدة
 - CPT للمنتجات والطلبات + تصنيف `product_cat`
 - سلة AJAX فورية + سلايدر أقسام (Embla)
+- أيقونات [Lucide](https://github.com/lucide-icons/lucide) (MIT، مجانية بالكامل)
 - Checkout مع تسجيل تلقائي برقم الهاتف
 - إعدادات المتجر (هوية، شحن، SMTP، SEO)
 - RTL عربي كامل
