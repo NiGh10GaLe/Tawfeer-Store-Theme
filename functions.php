@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAWFEER_VERSION', '1.6.8');
+define('TAWFEER_VERSION', '1.6.22');
 define('TAWFEER_DIR', get_template_directory());
 define('TAWFEER_URI', get_template_directory_uri());
 
@@ -179,6 +179,16 @@ function tawfeer_admin_assets($hook) {
         array('jquery', 'wp-color-picker'),
         TAWFEER_VERSION,
         true
+    );
+
+    $tab = isset($_GET['tab']) ? sanitize_key(wp_unslash($_GET['tab'])) : '';
+    $page = isset($_GET['page']) ? sanitize_key(wp_unslash($_GET['page'])) : '';
+    wp_localize_script(
+        'tawfeer-admin',
+        'tawfeerAdmin',
+        array(
+            'skipWebpOnPage' => ($page === 'tawfeer-settings' && $tab === 'seo'),
+        )
     );
 }
 add_action('admin_enqueue_scripts', 'tawfeer_admin_assets');

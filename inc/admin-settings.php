@@ -62,6 +62,9 @@ function tawfeer_sanitize_settings($input) {
     $out['seo_home_desc']     = isset($input['seo_home_desc']) ? sanitize_textarea_field($input['seo_home_desc']) : $defaults['seo_home_desc'];
     $out['seo_home_keywords'] = isset($input['seo_home_keywords']) ? sanitize_text_field($input['seo_home_keywords']) : $defaults['seo_home_keywords'];
     $out['seo_og_image']      = isset($input['seo_og_image']) ? absint($input['seo_og_image']) : 0;
+    if ($out['seo_og_image'] && function_exists('tawfeer_media_mark_skip_webp')) {
+        tawfeer_media_mark_skip_webp($out['seo_og_image']);
+    }
 
     $out['media_optimize_enabled']  = !empty($input['media_optimize_enabled']) ? 1 : 0;
     $out['media_convert_webp']      = !empty($input['media_convert_webp']) ? 1 : 0;
@@ -197,9 +200,10 @@ function tawfeer_render_settings_page() {
                                 <input type="hidden" name="tawfeer_settings[seo_og_image]" id="tawfeer_og_image" value="<?php echo esc_attr($s['seo_og_image']); ?>">
                                 <img src="<?php echo esc_url($og_url); ?>" class="tawfeer-media-preview" style="<?php echo $og_url ? '' : 'display:none;'; ?>max-width:160px;border-radius:8px;margin-bottom:8px;">
                                 <p>
-                                    <button type="button" class="button tawfeer-upload-btn" data-target="#tawfeer_og_image">اختيار صورة</button>
+                                    <button type="button" class="button tawfeer-upload-btn" data-target="#tawfeer_og_image" data-skip-webp="1">اختيار صورة</button>
                                     <button type="button" class="button tawfeer-remove-btn" data-target="#tawfeer_og_image" style="<?php echo $og_url ? '' : 'display:none;'; ?>">إزالة</button>
                                 </p>
+                                <p class="description">ارفع JPG من تبويب السيو ده (رفع جديد من نفس الشاشة). التحويل لـ WebP متعطّل هنا عمداً. لو صورة قديمة اتحولت قبل كده، ارفعها من هنا تاني بعد التحديث ثم احفظ.</p>
                             </div>
                         </td>
                     </tr>

@@ -90,6 +90,120 @@ function tawfeer_media_skip_mimes() {
 }
 
 /**
+ * Whether the upload was started from the SEO settings screen (OG image).
+ *
+ * async-upload.php keeps the settings page as HTTP referer when using wp.media.
+ *
+ * @return bool
+ */
+function tawfeer_media_upload_from_seo_settings() {
+    $ref = isset($_SERVER['HTTP_REFERER']) ? wp_unslash($_SERVER['HTTP_REFERER']) : '';
+    if ($ref === '') {
+        return false;
+    }
+    if (strpos($ref, 'page=tawfeer-settings') === false) {
+        return false;
+    }
+    return strpos($ref, 'tab=seo') !== false;
+}
+
+/**
+ * Whether the current upload/edit request must keep the original format (no WebP).
+ *
+ * Used for the default OG share image (JPG required by some social crawlers).
+ *
+ * @param int $attachment_id Optional attachment ID.
+ * @return bool
+ */
+function tawfeer_media_skip_webp($attachment_id = 0) {
+    if (!empty($GLOBALS['tawfeer_skip_webp'])) {
+        return true;
+    }
+    if (!empty($_REQUEST['tawfeer_skip_webp'])) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        return true;
+    }
+    if (tawfeer_media_upload_from_seo_settings()) {
+        return true;
+    }
+    $attachment_id = absint($attachment_id);
+    if ($attachment_id && get_post_meta($attachment_id, '_tawfeer_skip_webp', true)) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Force the skip flag as early as possible in the upload lifecycle.
+ *
+ * @param array $file File array.
+ * @return array
+ */
+function tawfeer_media_skip_webp_prefilter($file) {
+    if (tawfeer_media_skip_webp()) {
+        $GLOBALS['tawfeer_skip_webp'] = true;
+    }
+    return $file;
+}
+add_filter('wp_handle_upload_prefilter', 'tawfeer_media_skip_webp_prefilter');
+
+/**
+ * Mark an attachment so future regenerations never convert it to WebP.
+ *
+ * @param int $attachment_id Attachment ID.
+ */
+function tawfeer_media_mark_skip_webp($attachment_id) {
+    $attachment_id = absint($attachment_id);
+    if ($attachment_id) {
+        update_post_meta($attachment_id, '_tawfeer_skip_webp', 1);
+    }
+}
+
+/**
+ * Persist skip flag when media is uploaded from the OG image picker.
+ *
+ * @param int $attachment_id Attachment ID.
+ */
+function tawfeer_media_mark_skip_webp_on_upload($attachment_id) {
+    if (tawfeer_media_skip_webp()) {
+        tawfeer_media_mark_skip_webp($attachment_id);
+    }
+}
+add_action('add_attachment', 'tawfeer_media_mark_skip_webp_on_upload');
+
+/**
+ * Skip WebP output formats while generating sizes for protected attachments.
+ *
+ * @param array $sizes          Sizes.
+ * @param array $metadata       Metadata.
+ * @param int   $attachment_id  Attachment ID.
+ * @return array
+ */
+function tawfeer_media_skip_webp_during_sizes($sizes, $metadata, $attachment_id) {
+    if (tawfeer_media_skip_webp($attachment_id)) {
+        $GLOBALS['tawfeer_skip_webp'] = true;
+    }
+    return $sizes;
+}
+add_filter('intermediate_image_sizes_advanced', 'tawfeer_media_skip_webp_during_sizes', 10, 3);
+
+/**
+ * Clear the temporary skip flag after metadata generation.
+ *
+ * @param array $metadata      Metadata.
+ * @param int   $attachment_id Attachment ID.
+ * @return array
+ */
+function tawfeer_media_clear_skip_webp_flag($metadata, $attachment_id) {
+    // Keep request-level skips active for the whole upload request.
+    if (!empty($_REQUEST['tawfeer_skip_webp']) || tawfeer_media_upload_from_seo_settings()) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        return $metadata;
+    }
+    unset($GLOBALS['tawfeer_skip_webp']);
+    return $metadata;
+}
+add_filter('wp_generate_attachment_metadata', 'tawfeer_media_clear_skip_webp_flag', 999, 2);
+
+/**
  * Prefer Imagick for all WP image edits.
  *
  * @param array $editors Editors.
@@ -112,6 +226,9 @@ add_filter('wp_image_editors', 'tawfeer_prefer_imagick_editor');
 function tawfeer_image_editor_output_format($formats) {
     $settings = tawfeer_media_settings();
     if (!$settings['enabled'] || !$settings['convert_webp'] || !tawfeer_media_imagick_ready()) {
+        return $formats;
+    }
+    if (tawfeer_media_skip_webp()) {
         return $formats;
     }
     $formats['image/jpeg'] = 'image/webp';
@@ -196,6 +313,11 @@ function tawfeer_optimize_upload($upload) {
 
     $settings = tawfeer_media_settings();
     if (!$settings['enabled'] || !tawfeer_media_imagick_ready()) {
+        return $upload;
+    }
+
+    // Keep original format for OG / protected uploads (JPG required).
+    if (tawfeer_media_skip_webp()) {
         return $upload;
     }
 
