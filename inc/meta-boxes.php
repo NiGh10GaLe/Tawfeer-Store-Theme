@@ -142,3 +142,73 @@ function tawfeer_save_cat_meta($term_id) {
 }
 add_action('created_product_cat', 'tawfeer_save_cat_meta');
 add_action('edited_product_cat', 'tawfeer_save_cat_meta');
+
+/**
+ * Add thumbnail column to product_cat list table.
+ *
+ * @param array $columns Columns.
+ * @return array
+ */
+function tawfeer_product_cat_columns($columns) {
+    $new = array();
+    foreach ($columns as $key => $label) {
+        if ($key === 'name') {
+            $new['tawfeer_thumb'] = 'الصورة';
+        }
+        $new[$key] = $label;
+    }
+    if (!isset($new['tawfeer_thumb'])) {
+        $new = array_merge(array('tawfeer_thumb' => 'الصورة'), $columns);
+    }
+    return $new;
+}
+add_filter('manage_edit-product_cat_columns', 'tawfeer_product_cat_columns');
+
+/**
+ * Render product_cat thumbnail column.
+ *
+ * @param string $content     Column content.
+ * @param string $column_name Column name.
+ * @param int    $term_id     Term ID.
+ * @return string
+ */
+function tawfeer_product_cat_column_content($content, $column_name, $term_id) {
+    if ($column_name !== 'tawfeer_thumb') {
+        return $content;
+    }
+
+    $thumb_id = (int) get_term_meta((int) $term_id, '_tawfeer_cat_thumb', true);
+    if ($thumb_id) {
+        $img = wp_get_attachment_image(
+            $thumb_id,
+            array(48, 48),
+            false,
+            array(
+                'style' => 'width:48px;height:48px;object-fit:cover;border-radius:10px;display:block;',
+                'alt'   => '',
+            )
+        );
+        if ($img) {
+            return $img;
+        }
+    }
+
+    return '<span style="display:inline-block;width:48px;height:48px;border-radius:10px;background:#f0f0f1;border:1px solid #dcdcde;" title="بدون صورة"></span>';
+}
+add_filter('manage_product_cat_custom_column', 'tawfeer_product_cat_column_content', 10, 3);
+
+/**
+ * Narrow the thumbnail column in product_cat list.
+ */
+function tawfeer_product_cat_admin_styles() {
+    $screen = function_exists('get_current_screen') ? get_current_screen() : null;
+    if (!$screen || $screen->id !== 'edit-product_cat') {
+        return;
+    }
+    echo '<style>
+        .wp-list-table .column-tawfeer_thumb{width:64px;text-align:center;}
+        .wp-list-table td.column-tawfeer_thumb{vertical-align:middle;}
+        .wp-list-table td.column-tawfeer_thumb img{margin:0 auto;}
+    </style>';
+}
+add_action('admin_head', 'tawfeer_product_cat_admin_styles');
