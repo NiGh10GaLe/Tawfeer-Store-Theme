@@ -1,0 +1,49 @@
+<?php
+/**
+ * Header template.
+ *
+ * @package Tawfeer
+ */
+if (!defined('ABSPATH')) {
+    exit;
+}
+$settings = tawfeer_get_settings();
+$phone    = $settings['phone'];
+?><!DOCTYPE html>
+<html <?php language_attributes(); ?> dir="rtl">
+<head>
+    <meta charset="<?php bloginfo('charset'); ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" href="<?php echo esc_url(TAWFEER_URI . '/assets/images/favicon.webp'); ?>" type="image/webp">
+    <?php wp_head(); ?>
+</head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+
+<header class="tf-header" id="tf-header">
+    <div class="tf-container tf-header__inner">
+        <a class="tf-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="توفير">
+            <img src="<?php echo esc_url(tawfeer_logo_url()); ?>" alt="توفير — Tawfeer" width="52" height="52">
+            <span class="tf-logo__text">
+                <strong>توفير</strong>
+                <small>اطلب أوردرك يوصلك لباب البيت</small>
+            </span>
+        </a>
+
+        <div class="tf-search" id="tf-search">
+            <input type="search" id="tf-search-input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
+            <div class="tf-search__results" id="tf-search-results" hidden></div>
+        </div>
+
+        <div class="tf-header__actions">
+            <a class="tf-icon-btn" href="<?php echo esc_url(tawfeer_get_page_url('my-orders')); ?>">طلباتي</a>
+            <a class="tf-icon-btn tf-icon-btn--phone" href="tel:<?php echo esc_attr($phone); ?>"><?php echo esc_html($phone); ?></a>
+            <button type="button" class="tf-cart-toggle" id="tf-cart-toggle" aria-label="السلة">
+                <span class="tf-cart-toggle__label">السلة</span>
+                <span class="tf-cart-badge" id="tf-cart-badge">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="tf-main" id="tf-main">
