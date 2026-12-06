@@ -388,6 +388,31 @@
 
   const form = document.getElementById('tf-checkout-form');
   if (form) {
+    const accountFields = document.getElementById('tf-checkout-account-fields');
+    const password = form.querySelector('[name="password"]');
+    const confirm = form.querySelector('[name="password_confirm"]');
+
+    function syncCheckoutMode() {
+      const mode = form.querySelector('[name="checkout_mode"]:checked');
+      const isAccount = !!(mode && mode.value === 'account');
+      if (accountFields) {
+        accountFields.hidden = !isAccount;
+      }
+      if (password) {
+        password.required = isAccount;
+        if (!isAccount) password.value = '';
+      }
+      if (confirm) {
+        confirm.required = isAccount;
+        if (!isAccount) confirm.value = '';
+      }
+    }
+
+    form.querySelectorAll('[name="checkout_mode"]').forEach((input) => {
+      input.addEventListener('change', syncCheckoutMode);
+    });
+    syncCheckoutMode();
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = document.getElementById('tf-checkout-msg');
@@ -397,9 +422,9 @@
         if (phoneInput) phoneInput.focus();
         return;
       }
-      const password = form.querySelector('[name="password"]');
-      const confirm = form.querySelector('[name="password_confirm"]');
-      if (password && confirm) {
+      const mode = form.querySelector('[name="checkout_mode"]:checked');
+      const isAccount = !!(mode && mode.value === 'account');
+      if (isAccount && password && confirm) {
         if (String(password.value || '').length < 6) {
           setFormMsg(msg, 'error', 'كلمة المرور لازم تكون 6 حروف على الأقل');
           password.focus();
@@ -412,6 +437,7 @@
         }
       }
       const data = Object.fromEntries(new FormData(form).entries());
+      if (!data.checkout_mode) data.checkout_mode = 'guest';
       if (btn) btn.disabled = true;
       const json = await api('tawfeer_place_order', data);
       if (btn) btn.disabled = false;

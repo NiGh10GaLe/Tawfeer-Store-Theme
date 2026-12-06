@@ -173,6 +173,8 @@ function tawfeer_ajax_place_order() {
     }
 
     $settings = tawfeer_get_settings();
+    $is_guest = false;
+    $user_id  = 0;
 
     if (is_user_logged_in()) {
         $user       = wp_get_current_user();
@@ -189,12 +191,15 @@ function tawfeer_ajax_place_order() {
             $phone = tawfeer_normalize_phone($phone);
         }
     } else {
-        $first_name = isset($_POST['first_name']) ? sanitize_text_field(wp_unslash($_POST['first_name'])) : '';
-        $last_name  = isset($_POST['last_name']) ? sanitize_text_field(wp_unslash($_POST['last_name'])) : '';
-        $phone      = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
-        $address    = isset($_POST['address']) ? sanitize_textarea_field(wp_unslash($_POST['address'])) : '';
-        $password   = isset($_POST['password']) ? (string) wp_unslash($_POST['password']) : '';
-        $confirm    = isset($_POST['password_confirm']) ? (string) wp_unslash($_POST['password_confirm']) : '';
+        $first_name     = isset($_POST['first_name']) ? sanitize_text_field(wp_unslash($_POST['first_name'])) : '';
+        $last_name      = isset($_POST['last_name']) ? sanitize_text_field(wp_unslash($_POST['last_name'])) : '';
+        $phone          = isset($_POST['phone']) ? sanitize_text_field(wp_unslash($_POST['phone'])) : '';
+        $address        = isset($_POST['address']) ? sanitize_textarea_field(wp_unslash($_POST['address'])) : '';
+        $checkout_mode  = isset($_POST['checkout_mode']) ? sanitize_key(wp_unslash($_POST['checkout_mode'])) : 'guest';
+        if (!in_array($checkout_mode, array('guest', 'account'), true)) {
+            $checkout_mode = 'guest';
+        }
+        $is_guest = ($checkout_mode === 'guest');
 
         if ($first_name === '' || $last_name === '' || $address === '') {
             wp_send_json_error(array('message' => 'من فضلك أكمل جميع الحقول'), 400);
@@ -202,33 +207,45 @@ function tawfeer_ajax_place_order() {
         if (!tawfeer_is_valid_phone($phone)) {
             wp_send_json_error(array('message' => 'رقم التليفون غير صحيح. استخدم رقم مصري 11 خانة يبدأ بـ 01'), 400);
         }
-        if (strlen($password) < 6) {
-            wp_send_json_error(array('message' => 'كلمة المرور لازم تكون 6 حروف على الأقل'), 400);
-        }
-        if ($password !== $confirm) {
-            wp_send_json_error(array('message' => 'تأكيد كلمة المرور غير متطابق'), 400);
-        }
 
-        $existing = function_exists('tawfeer_get_user_by_phone') ? tawfeer_get_user_by_phone($phone) : false;
-        if ($existing) {
-            $auth = wp_authenticate($existing->user_login, $password);
-            if (is_wp_error($auth)) {
-                wp_send_json_error(array('message' => 'الرقم مسجّل قبل كده — ادخل كلمة المرور الصحيحة أو سجّل دخول'), 400);
-            }
-            $user_id = tawfeer_upsert_customer($first_name, $last_name, $phone, $address, null);
-        } else {
-            $user_id = tawfeer_upsert_customer($first_name, $last_name, $phone, $address, $password);
-        }
-        if (is_wp_error($user_id)) {
-            wp_send_json_error(array('message' => $user_id->get_error_message()), 500);
-        }
         $phone = tawfeer_normalize_phone($phone);
+
+        if ($is_guest) {
+            // Guest checkout: no account creation / no login.
+            $existing = function_exists('tawfeer_get_user_by_phone') ? tawfeer_get_user_by_phone($phone) : false;
+            $user_id  = ($existing && !is_wp_error($existing)) ? (int) $existing->ID : 0;
+        } else {
+            $password = isset($_POST['password']) ? (string) wp_unslash($_POST['password']) : '';
+            $confirm  = isset($_POST['password_confirm']) ? (string) wp_unslash($_POST['password_confirm']) : '';
+
+            if (strlen($password) < 6) {
+                wp_send_json_error(array('message' => 'كلمة المرور لازم تكون 6 حروف على الأقل'), 400);
+            }
+            if ($password !== $confirm) {
+                wp_send_json_error(array('message' => 'تأكيد كلمة المرور غير متطابق'), 400);
+            }
+
+            $existing = function_exists('tawfeer_get_user_by_phone') ? tawfeer_get_user_by_phone($phone) : false;
+            if ($existing) {
+                $auth = wp_authenticate($existing->user_login, $password);
+                if (is_wp_error($auth)) {
+                    wp_send_json_error(array('message' => 'الرقم مسجّل قبل كده — ادخل كلمة المرور الصحيحة أو سجّل دخول'), 400);
+                }
+                $user_id = tawfeer_upsert_customer($first_name, $last_name, $phone, $address, null);
+            } else {
+                $user_id = tawfeer_upsert_customer($first_name, $last_name, $phone, $address, $password);
+            }
+            if (is_wp_error($user_id)) {
+                wp_send_json_error(array('message' => $user_id->get_error_message()), 500);
+            }
+        }
     }
 
     if (!$first_name || !$last_name || !$phone || !$address) {
         wp_send_json_error(array('message' => 'بيانات العميل غير مكتملة'), 400);
     }
 
+    $is_guest = !empty($is_guest);
     $order_no = tawfeer_next_order_number();
     $title    = sprintf('طلب #%d — %s %s', $order_no, $first_name, $last_name);
 
@@ -236,7 +253,7 @@ function tawfeer_ajax_place_order() {
         'post_type'   => 'tawfeer_order',
         'post_status' => 'publish',
         'post_title'  => $title,
-        'post_author' => $user_id,
+        'post_author' => $user_id ? (int) $user_id : 0,
     ), true);
 
     if (is_wp_error($order_id)) {
@@ -245,7 +262,8 @@ function tawfeer_ajax_place_order() {
 
     $meta = array(
         '_tawfeer_order_number' => $order_no,
-        '_tawfeer_customer_id'  => $user_id,
+        '_tawfeer_customer_id'  => $user_id ? (int) $user_id : 0,
+        '_tawfeer_is_guest'     => $is_guest ? 1 : 0,
         '_tawfeer_first_name'   => $first_name,
         '_tawfeer_last_name'    => $last_name,
         '_tawfeer_phone'        => $phone,
@@ -268,10 +286,14 @@ function tawfeer_ajax_place_order() {
     tawfeer_set_cart(array());
     tawfeer_send_order_email($order_id);
 
+    $redirect = $is_guest
+        ? add_query_arg('placed', $order_no, tawfeer_get_page_url('checkout'))
+        : add_query_arg('order', $order_no, tawfeer_get_page_url('my-orders'));
+
     wp_send_json_success(array(
         'order_id'     => $order_id,
         'order_number' => $order_no,
-        'redirect'     => add_query_arg('order', $order_no, tawfeer_get_page_url('my-orders')),
+        'redirect'     => $redirect,
         'message'      => 'تم استلام طلبك بنجاح',
     ));
 }

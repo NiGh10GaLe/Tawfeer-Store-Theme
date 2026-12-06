@@ -52,7 +52,60 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
                 <span class="tf-inline-icon"><?php tawfeer_the_icon('map-pin', array('size' => 14)); ?> القرية: <?php echo esc_html($settings['village']); ?></span>
             </div>
 
+            <?php
+            $placed = isset($_GET['placed']) ? sanitize_text_field(wp_unslash($_GET['placed'])) : '';
+            if ($placed !== '') :
+                ?>
+                <div class="tf-checkout-success">
+                    <?php tawfeer_the_icon('check-circle', array('size' => 36)); ?>
+                    <h2>تم استلام طلبك بنجاح</h2>
+                    <p class="tf-muted">رقم الطلب <strong>#<?php echo esc_html($placed); ?></strong> — هنتواصل معاك لتأكيد التوصيل.</p>
+                    <div class="tf-checkout__actions">
+                        <a class="tf-btn tf-btn--primary" href="<?php echo esc_url(home_url('/')); ?>">
+                            <?php tawfeer_the_icon('store', array('size' => 16)); ?>
+                            <span>العودة للمتجر</span>
+                        </a>
+                        <a class="tf-btn tf-btn--ghost" href="<?php echo esc_url(tawfeer_get_page_url('login')); ?>">
+                            <?php tawfeer_the_icon('log-in', array('size' => 16)); ?>
+                            <span>تسجيل الدخول لمتابعة الطلبات</span>
+                        </a>
+                    </div>
+                </div>
+            <?php else : ?>
             <form id="tf-checkout-form" class="tf-form" novalidate>
+                <?php if (!$logged) : ?>
+                    <div class="tf-checkout-mode" role="radiogroup" aria-label="طريقة إتمام الطلب">
+                        <p class="tf-checkout-mode__label">طريقة إتمام الطلب</p>
+                        <div class="tf-checkout-mode__options">
+                            <label class="tf-checkout-mode__option">
+                                <input type="radio" name="checkout_mode" value="guest" checked>
+                                <span class="tf-checkout-mode__card">
+                                    <span class="tf-checkout-mode__icon" aria-hidden="true"><?php tawfeer_the_icon('zap', array('size' => 18)); ?></span>
+                                    <span class="tf-checkout-mode__copy">
+                                        <strong>طلب كضيف</strong>
+                                        <small>أسرع — من غير حساب</small>
+                                    </span>
+                                    <span class="tf-checkout-mode__check" aria-hidden="true"></span>
+                                </span>
+                            </label>
+                            <label class="tf-checkout-mode__option">
+                                <input type="radio" name="checkout_mode" value="account">
+                                <span class="tf-checkout-mode__card">
+                                    <span class="tf-checkout-mode__icon" aria-hidden="true"><?php tawfeer_the_icon('user-plus', array('size' => 18)); ?></span>
+                                    <span class="tf-checkout-mode__copy">
+                                        <strong>إنشاء حساب</strong>
+                                        <small>تابع طلباتك بعدين</small>
+                                    </span>
+                                    <span class="tf-checkout-mode__check" aria-hidden="true"></span>
+                                </span>
+                            </label>
+                        </div>
+                        <p class="tf-checkout-mode__hint">
+                            عندك حساب؟
+                            <a class="tf-text-link" href="<?php echo esc_url(tawfeer_get_page_url('login')); ?>">سجّل دخول</a>
+                        </p>
+                    </div>
+                <?php endif; ?>
                 <div class="tf-form__row">
                     <label><span class="tf-inline-icon"><?php tawfeer_the_icon('user', array('size' => 14)); ?> الاسم الأول</span>
                         <input type="text" name="first_name" value="<?php echo esc_attr($first); ?>" required>
@@ -84,19 +137,19 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
                     <textarea name="address" rows="3" placeholder="الشارع، رقم المنزل، علامة مميزة" required><?php echo esc_textarea($address); ?></textarea>
                 </label>
                 <?php if (!$logged) : ?>
-                    <div class="tf-form__row">
-                        <label>
-                            <span class="tf-inline-icon"><?php tawfeer_the_icon('lock', array('size' => 14)); ?> كلمة المرور</span>
-                            <input type="password" name="password" required autocomplete="new-password" minlength="6">
-                        </label>
-                        <label>
-                            <span class="tf-inline-icon"><?php tawfeer_the_icon('lock', array('size' => 14)); ?> تأكيد كلمة المرور</span>
-                            <input type="password" name="password_confirm" required autocomplete="new-password" minlength="6">
-                        </label>
+                    <div class="tf-checkout-account-fields" id="tf-checkout-account-fields" hidden>
+                        <div class="tf-form__row">
+                            <label>
+                                <span class="tf-inline-icon"><?php tawfeer_the_icon('lock', array('size' => 14)); ?> كلمة المرور</span>
+                                <input type="password" name="password" id="tf-checkout-password" autocomplete="new-password" minlength="6">
+                            </label>
+                            <label>
+                                <span class="tf-inline-icon"><?php tawfeer_the_icon('lock', array('size' => 14)); ?> تأكيد كلمة المرور</span>
+                                <input type="password" name="password_confirm" id="tf-checkout-password-confirm" autocomplete="new-password" minlength="6">
+                            </label>
+                        </div>
+                        <p class="tf-muted">هيتسجل حسابك برقم الموبايل عشان تتابع طلباتك بعد كده.</p>
                     </div>
-                    <p class="tf-muted">هيتسجل حسابك برقم الموبايل عشان تتابع طلباتك بعد كده.
-                        <a class="tf-text-link" href="<?php echo esc_url(tawfeer_get_page_url('login')); ?>">عندك حساب؟ سجّل دخول</a>
-                    </p>
                 <?php endif; ?>
                 <p class="tf-muted tf-inline-icon">
                     <?php tawfeer_the_icon('coins', array('size' => 16)); ?>
@@ -108,6 +161,7 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
                 </button>
                 <p class="tf-form__msg" id="tf-checkout-msg" hidden></p>
             </form>
+            <?php endif; ?>
         </div>
     </div>
 </section>
