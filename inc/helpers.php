@@ -255,6 +255,94 @@ function tawfeer_get_customer_order_by_number($order_number) {
 }
 
 /**
+ * Get order post by public order number.
+ *
+ * @param string|int $order_number Order number.
+ * @return WP_Post|null
+ */
+function tawfeer_get_order_by_number($order_number) {
+    $order_number = sanitize_text_field((string) $order_number);
+    if ($order_number === '') {
+        return null;
+    }
+    $orders = get_posts(array(
+        'post_type'              => 'tawfeer_order',
+        'post_status'            => 'publish',
+        'posts_per_page'         => 1,
+        'no_found_rows'          => true,
+        'update_post_meta_cache' => true,
+        'meta_key'               => '_tawfeer_order_number',
+        'meta_value'             => $order_number,
+    ));
+    return !empty($orders) ? $orders[0] : null;
+}
+
+/**
+ * Build WhatsApp chat URL for an order (admin number from settings).
+ *
+ * @param int $order_id Order post ID.
+ * @return string Empty when WhatsApp number or order is missing.
+ */
+function tawfeer_get_order_whatsapp_url($order_id) {
+    $order_id = (int) $order_id;
+    if ($order_id <= 0 || get_post_type($order_id) !== 'tawfeer_order') {
+        return '';
+    }
+
+    $settings = tawfeer_get_settings();
+    $wa_phone = !empty($settings['whatsapp']) ? $settings['whatsapp'] : $settings['phone'];
+    $wa       = function_exists('tawfeer_order_whatsapp_number')
+        ? tawfeer_order_whatsapp_number($wa_phone)
+        : preg_replace('/\D+/', '', (string) $wa_phone);
+
+    if ($wa === '') {
+        return '';
+    }
+    if (strpos($wa, '0') === 0) {
+        $wa = '2' . $wa;
+    }
+
+    $order_no = (string) get_post_meta($order_id, '_tawfeer_order_number', true);
+    $name     = trim(get_post_meta($order_id, '_tawfeer_first_name', true) . ' ' . get_post_meta($order_id, '_tawfeer_last_name', true));
+    $phone    = (string) get_post_meta($order_id, '_tawfeer_phone', true);
+    $address  = (string) get_post_meta($order_id, '_tawfeer_address', true);
+    $village  = (string) get_post_meta($order_id, '_tawfeer_village', true);
+    $gov      = (string) get_post_meta($order_id, '_tawfeer_governorate', true);
+    $subtotal = (float) get_post_meta($order_id, '_tawfeer_subtotal', true);
+    $shipping = (float) get_post_meta($order_id, '_tawfeer_shipping', true);
+    $total    = (float) get_post_meta($order_id, '_tawfeer_total', true);
+    $items    = tawfeer_get_order_items($order_id);
+    $site     = get_bloginfo('name', 'display');
+
+    $lines = array(
+        'طلب جديد من ' . $site,
+        'رقم الطلب: #' . $order_no,
+        'الاسم: ' . $name,
+        'الموبايل: ' . $phone,
+        'العنوان: ' . $address,
+    );
+    if ($village !== '' || $gov !== '') {
+        $lines[] = 'الموقع: ' . trim($village . ($village && $gov ? '، ' : '') . $gov);
+    }
+    $lines[] = '────────';
+    $lines[] = 'المنتجات:';
+    foreach ($items as $item) {
+        $line_total = isset($item['line']) ? (float) $item['line'] : ((float) $item['price'] * (int) $item['qty']);
+        $lines[]    = '• ' . $item['name'] . ' × ' . (int) $item['qty'] . ' = ' . tawfeer_money($line_total);
+    }
+    $lines[] = '────────';
+    $lines[] = 'المجموع: ' . tawfeer_money($subtotal);
+    $lines[] = 'التوصيل: ' . tawfeer_money($shipping);
+    $lines[] = 'الإجمالي: ' . tawfeer_money($total);
+    $lines[] = 'الدفع: عند الاستلام';
+
+    // Real line breaks → %0A so WhatsApp shows each field on its own line.
+    $text = implode("\n", $lines);
+
+    return 'https://api.whatsapp.com/send?phone=' . rawurlencode($wa) . '&text=' . rawurlencode($text);
+}
+
+/**
  * Next order number.
  */
 function tawfeer_next_order_number() {
@@ -510,7 +598,7 @@ function tawfeer_logo_image($attr = array()) {
     }
 
     $attr = wp_parse_args($attr, array(
-        'alt'      => 'توفير',
+        'alt'      => get_bloginfo('name', 'display'),
         'loading'  => 'eager',
         'decoding' => 'async',
         'sizes'    => '52px',

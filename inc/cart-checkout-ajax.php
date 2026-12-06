@@ -286,15 +286,30 @@ function tawfeer_ajax_place_order() {
     tawfeer_set_cart(array());
     tawfeer_send_order_email($order_id);
 
+    $whatsapp_url = tawfeer_get_order_whatsapp_url((int) $order_id);
+
     $redirect = $is_guest
-        ? add_query_arg('placed', $order_no, tawfeer_get_page_url('checkout'))
-        : add_query_arg('order', $order_no, tawfeer_get_page_url('my-orders'));
+        ? add_query_arg(
+            array_filter(array(
+                'placed' => $order_no,
+                'wa'     => $whatsapp_url ? '1' : null,
+            )),
+            tawfeer_get_page_url('checkout')
+        )
+        : add_query_arg(
+            array_filter(array(
+                'order' => $order_no,
+                'wa'    => $whatsapp_url ? '1' : null,
+            )),
+            tawfeer_get_page_url('my-orders')
+        );
 
     wp_send_json_success(array(
-        'order_id'     => $order_id,
-        'order_number' => $order_no,
-        'redirect'     => $redirect,
-        'message'      => 'تم استلام طلبك بنجاح',
+        'order_id'      => $order_id,
+        'order_number'  => $order_no,
+        'redirect'      => $redirect,
+        'whatsapp_url'  => $whatsapp_url,
+        'message'       => 'تم استلام طلبك بنجاح',
     ));
 }
 add_action('wp_ajax_tawfeer_place_order', 'tawfeer_ajax_place_order');

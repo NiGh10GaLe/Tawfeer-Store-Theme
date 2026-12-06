@@ -463,6 +463,12 @@
         setFormMsg(msg, 'ok', json.data.message || 'تم بنجاح');
         state.cart = { items: [], count: 0, subtotal: 0, shipping: 0, total: 0 };
         renderCart();
+        const waUrl = json.data && json.data.whatsapp_url ? String(json.data.whatsapp_url) : '';
+        if (waUrl) {
+          // Same-tab open so WhatsApp appears immediately (no popup block / no extra click).
+          window.location.assign(waUrl);
+          return;
+        }
         window.location.href = json.data.redirect;
       } else {
         setFormMsg(msg, 'error', (json && json.data && json.data.message) || tawfeerData.i18n.error);
@@ -697,6 +703,13 @@
   }
 
   document.querySelectorAll('[data-tf-slider]').forEach(initTfSlider);
+
+  const orderWa = document.getElementById('tf-order-whatsapp');
+  if (orderWa && orderWa.getAttribute('data-auto-wa') === '1' && orderWa.href) {
+    window.setTimeout(() => {
+      window.location.assign(orderWa.href);
+    }, 300);
+  }
 
   refreshIcons();
   refreshCart();

@@ -9,6 +9,11 @@ if (!defined('ABSPATH')) {
 }
 $settings = tawfeer_get_settings();
 $phone    = $settings['phone'];
+$site_name = get_bloginfo('name', 'display');
+$site_tag  = get_bloginfo('description', 'display');
+if ($site_tag === '') {
+    $site_tag = 'اطلب أوردرك يوصلك لباب البيت';
+}
 ?><!DOCTYPE html>
 <html <?php language_attributes(); ?> dir="rtl">
 <head>
@@ -22,18 +27,18 @@ $phone    = $settings['phone'];
 
 <header class="tf-header" id="tf-header">
     <div class="tf-container tf-header__inner">
-        <a class="tf-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="توفير">
+        <a class="tf-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php echo esc_attr($site_name); ?>">
             <?php
             echo tawfeer_logo_image(array( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                'alt'    => 'توفير — Tawfeer',
+                'alt'    => $site_name,
                 'sizes'  => '52px',
                 'width'  => 52,
                 'height' => 52,
             ));
             ?>
             <span class="tf-logo__text">
-                <strong>توفير</strong>
-                <small>اطلب أوردرك يوصلك لباب البيت</small>
+                <strong><?php echo esc_html($site_name); ?></strong>
+                <small><?php echo esc_html($site_tag); ?></small>
             </span>
         </a>
 

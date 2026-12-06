@@ -57,11 +57,35 @@ else :
                     </button>
                 </div>
             </div>
-            <?php if (isset($_GET['order'])) : ?>
+            <?php if (isset($_GET['order'])) :
+                $just_order_no = sanitize_text_field(wp_unslash($_GET['order']));
+                $just_order    = function_exists('tawfeer_get_customer_order_by_number')
+                    ? tawfeer_get_customer_order_by_number($just_order_no)
+                    : null;
+                $wa_url        = ($just_order && function_exists('tawfeer_get_order_whatsapp_url'))
+                    ? tawfeer_get_order_whatsapp_url((int) $just_order->ID)
+                    : '';
+                $auto_wa       = isset($_GET['wa']) && (string) wp_unslash($_GET['wa']) === '1' && $wa_url !== '';
+                ?>
                 <div class="tf-alert tf-alert--success tf-alert--spaced">
                     <?php tawfeer_the_icon('check-circle', array('size' => 18)); ?>
-                    <span>تم استلام طلبك رقم #<?php echo esc_html(sanitize_text_field(wp_unslash($_GET['order']))); ?> بنجاح.</span>
+                    <span>تم استلام طلبك رقم #<?php echo esc_html($just_order_no); ?> بنجاح.</span>
                 </div>
+                <?php if ($wa_url) : ?>
+                    <div class="tf-orders__wa">
+                        <a
+                            class="tf-btn tf-btn--whatsapp"
+                            id="tf-order-whatsapp"
+                            href="<?php echo esc_attr($wa_url); ?>"
+                            rel="noopener"
+                            <?php echo $auto_wa ? 'data-auto-wa="1"' : ''; ?>
+                        >
+                            <?php tawfeer_the_icon('message-circle', array('size' => 16)); ?>
+                            <span>فتح واتساب بالطلب</span>
+                        </a>
+                        <p class="tf-muted">لو واتساب ما فتحش تلقائي، استخدم الزر ده.</p>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
 
             <?php if (empty($orders)) : ?>

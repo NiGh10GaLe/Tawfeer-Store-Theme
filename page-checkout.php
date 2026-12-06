@@ -55,12 +55,29 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
             <?php
             $placed = isset($_GET['placed']) ? sanitize_text_field(wp_unslash($_GET['placed'])) : '';
             if ($placed !== '') :
+                $placed_order = function_exists('tawfeer_get_order_by_number') ? tawfeer_get_order_by_number($placed) : null;
+                $wa_url       = ($placed_order && function_exists('tawfeer_get_order_whatsapp_url'))
+                    ? tawfeer_get_order_whatsapp_url((int) $placed_order->ID)
+                    : '';
+                $auto_wa      = isset($_GET['wa']) && (string) wp_unslash($_GET['wa']) === '1' && $wa_url !== '';
                 ?>
                 <div class="tf-checkout-success">
                     <?php tawfeer_the_icon('check-circle', array('size' => 36)); ?>
                     <h2>تم استلام طلبك بنجاح</h2>
-                    <p class="tf-muted">رقم الطلب <strong>#<?php echo esc_html($placed); ?></strong> — هنتواصل معاك لتأكيد التوصيل.</p>
+                    <p class="tf-muted">رقم الطلب <strong>#<?php echo esc_html($placed); ?></strong> — لو واتساب ما فتحش، ابعت الطلب من الزر الأخضر.</p>
                     <div class="tf-checkout__actions">
+                        <?php if ($wa_url) : ?>
+                            <a
+                                class="tf-btn tf-btn--whatsapp"
+                                id="tf-order-whatsapp"
+                                href="<?php echo esc_attr($wa_url); ?>"
+                                rel="noopener"
+                                <?php echo $auto_wa ? 'data-auto-wa="1"' : ''; ?>
+                            >
+                                <?php tawfeer_the_icon('message-circle', array('size' => 16)); ?>
+                                <span>فتح واتساب بالطلب</span>
+                            </a>
+                        <?php endif; ?>
                         <a class="tf-btn tf-btn--primary" href="<?php echo esc_url(home_url('/')); ?>">
                             <?php tawfeer_the_icon('store', array('size' => 16)); ?>
                             <span>العودة للمتجر</span>

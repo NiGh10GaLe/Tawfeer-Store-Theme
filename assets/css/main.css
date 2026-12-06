@@ -193,13 +193,24 @@ h4 {
   object-fit: contain;
   transition: transform var(--dur) var(--ease-out), box-shadow var(--dur) var(--ease-soft);
 }
-.tf-logo__text { display: flex; flex-direction: column; line-height: 1.2; }
+.tf-logo__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  line-height: 1.25;
+}
 .tf-logo__text strong {
   font-size: 1.15rem;
+  line-height: 1.2;
   color: var(--brand-primary);
   transition: color var(--dur-fast) var(--ease-soft);
 }
-.tf-logo__text small { color: var(--brand-muted); font-size: 0.72rem; }
+.tf-logo__text small {
+  color: var(--brand-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  font-weight: 600;
+}
 @media (hover: hover) {
   .tf-logo:hover img {
     transform: scale(1.04);
@@ -986,11 +997,13 @@ body.tf-search-open {
 
 .tf-btn--primary { background: var(--brand-primary); color: #fff; }
 .tf-btn--accent { background: var(--brand-accent); color: #fff; }
+.tf-btn--whatsapp { background: #128c7e; color: #fff; }
 .tf-btn--ghost { background: #f1f5f9; color: var(--brand-muted); }
 .tf-btn--block { width: 100%; text-align: center; display: inline-flex; justify-content: center; }
 @media (hover: hover) {
   .tf-btn--primary:hover,
-  .tf-btn--accent:hover {
+  .tf-btn--accent:hover,
+  .tf-btn--whatsapp:hover {
     transform: translateY(-2px);
     box-shadow: 0 10px 22px rgba(26, 77, 86, 0.2);
     filter: brightness(1.05);
@@ -1470,6 +1483,17 @@ body.tawfeer-checkout .tf-whatsapp-float {
 .tf-checkout-success .tf-checkout__actions {
   margin-top: 6px;
   justify-content: flex-start;
+  grid-template-columns: 1fr;
+}
+.tf-orders__wa {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 18px;
+  justify-items: start;
+}
+.tf-orders__wa .tf-muted {
+  margin: 0;
+  font-size: 0.88rem;
 }
 .tf-checkout__summary, .tf-order-card {
   background: #fff; border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
@@ -1901,6 +1925,11 @@ body.tawfeer-checkout .tf-main {
   background: #fff;
   object-fit: contain;
 }
+.tf-footer__logo > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 .tf-footer__logo strong {
   display: block;
   font-size: 1.15rem;
@@ -1908,9 +1937,9 @@ body.tawfeer-checkout .tf-main {
 }
 .tf-footer__logo small {
   display: block;
-  margin-top: 2px;
   color: rgba(255, 255, 255, 0.62);
   font-size: 0.78rem;
+  line-height: 1.35;
   font-weight: 600;
 }
 .tf-footer__lead {
@@ -2072,10 +2101,20 @@ body.tawfeer-checkout .tf-main {
     grid-template-columns: 1fr 1fr;
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 1199px) {
   .tf-header__inner { grid-template-columns: 1fr auto; gap: 10px; }
   .tf-search--desktop { display: none; }
   .tf-search-toggle { display: inline-flex; }
+}
+@media (max-width: 720px) {
+  .tf-logo { gap: 8px; }
+  .tf-logo img {
+    width: 42px;
+    height: 42px;
+  }
+  .tf-logo__text strong {
+    font-size: 0.95rem;
+  }
   .tf-logo__text small { display: none; }
   .tf-tab {
     gap: 6px;

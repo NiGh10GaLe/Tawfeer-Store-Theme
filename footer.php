@@ -113,18 +113,25 @@ if (is_wp_error($parents)) {
     <div class="tf-container">
         <div class="tf-footer__top">
             <div class="tf-footer__brand">
+                <?php
+                $site_name = get_bloginfo('name', 'display');
+                $site_tag  = get_bloginfo('description', 'display');
+                if ($site_tag === '') {
+                    $site_tag = 'اطلب أوردرك يوصلك لباب البيت';
+                }
+                ?>
                 <a class="tf-footer__logo" href="<?php echo esc_url(home_url('/')); ?>">
                     <?php
                     echo tawfeer_logo_image(array( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-                        'alt'    => 'توفير',
+                        'alt'    => $site_name,
                         'sizes'  => '48px',
                         'width'  => 48,
                         'height' => 48,
                     ));
                     ?>
                     <span>
-                        <strong>توفير</strong>
-                        <small>اطلب أوردرك يوصلك لباب البيت</small>
+                        <strong><?php echo esc_html($site_name); ?></strong>
+                        <small><?php echo esc_html($site_tag); ?></small>
                     </span>
                 </a>
                 <p class="tf-footer__lead">مواد غذائية ومنظفات وورقيات بتوصيل سريع داخل البرامون.</p>
