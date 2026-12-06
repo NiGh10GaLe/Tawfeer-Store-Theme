@@ -60,16 +60,19 @@
       const id = Number(wrap.getAttribute('data-product-id'));
       const qty = map[id] || 0;
       const add = wrap.querySelector('[data-add]');
+      const inCart = wrap.querySelector('.tf-qty__in-cart');
       const controls = wrap.querySelector('.tf-qty__controls');
       const label = wrap.querySelector('[data-qty]');
-      if (!add || !controls) return;
+      if (!add) return;
       if (qty > 0) {
         add.hidden = true;
-        controls.hidden = false;
+        if (inCart) inCart.hidden = false;
+        else if (controls) controls.hidden = false;
         if (label) label.textContent = String(qty);
       } else {
         add.hidden = false;
-        controls.hidden = true;
+        if (inCart) inCart.hidden = true;
+        else if (controls) controls.hidden = true;
       }
     });
   }
@@ -108,16 +111,19 @@
         itemsEl.innerHTML = cart.items.map((item) => `
           <div class="tf-cart-line" data-product-id="${item.id}">
             ${item.thumb_html || (item.thumb ? '<img src="' + item.thumb + '" alt="" loading="lazy" decoding="async">' : '')}
-            <div>
+            <div class="tf-cart-line__info">
               <strong>${item.name}</strong>
               <div>${money(item.price)}${item.unit ? ' / ' + item.unit : ''}</div>
-              <div class="tf-qty__controls" style="margin-top:8px;max-width:140px;">
-                <button type="button" data-cart-dec aria-label="تقليل">${icon('minus')}</button>
-                <span>${item.qty}</span>
-                <button type="button" data-cart-inc aria-label="زيادة">${icon('plus')}</button>
+              <div class="tf-cart-line__actions">
+                <button type="button" class="tf-qty__remove" data-cart-remove aria-label="حذف من السلة">${icon('trash-2')}</button>
+                <div class="tf-qty__controls tf-qty__controls--cart">
+                  <button type="button" data-cart-dec aria-label="تقليل">${icon('minus')}</button>
+                  <span>${item.qty}</span>
+                  <button type="button" data-cart-inc aria-label="زيادة">${icon('plus')}</button>
+                </div>
               </div>
             </div>
-            <strong>${money(item.line)}</strong>
+            <strong class="tf-cart-line__total">${money(item.line)}</strong>
           </div>
         `).join('');
       }
@@ -183,6 +189,12 @@
       if (wrap) setQty(wrap.getAttribute('data-product-id'), Math.max(0, currentQty(wrap.getAttribute('data-product-id')) - 1));
       return;
     }
+    const remove = e.target.closest('[data-remove]');
+    if (remove) {
+      const wrap = remove.closest('[data-qty-wrap]');
+      if (wrap) setQty(wrap.getAttribute('data-product-id'), 0);
+      return;
+    }
     const cartInc = e.target.closest('[data-cart-inc]');
     if (cartInc) {
       const line = cartInc.closest('.tf-cart-line');
@@ -193,6 +205,12 @@
     if (cartDec) {
       const line = cartDec.closest('.tf-cart-line');
       if (line) setQty(line.getAttribute('data-product-id'), Math.max(0, currentQty(line.getAttribute('data-product-id')) - 1));
+      return;
+    }
+    const cartRemove = e.target.closest('[data-cart-remove]');
+    if (cartRemove) {
+      const line = cartRemove.closest('.tf-cart-line');
+      if (line) setQty(line.getAttribute('data-product-id'), 0);
       return;
     }
     if (

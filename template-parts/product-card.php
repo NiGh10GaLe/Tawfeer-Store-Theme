@@ -63,10 +63,15 @@ if ($desc === '') {
                         <?php tawfeer_the_icon('shopping-basket', array('size' => 16)); ?>
                         <span>أضف للسلة</span>
                     </button>
-                    <div class="tf-qty__controls" hidden>
-                        <button type="button" data-dec aria-label="تقليل"><?php tawfeer_the_icon('minus', array('size' => 16)); ?></button>
-                        <span data-qty>1</span>
-                        <button type="button" data-inc aria-label="زيادة"><?php tawfeer_the_icon('plus', array('size' => 16)); ?></button>
+                    <div class="tf-qty__in-cart" hidden>
+                        <button type="button" class="tf-qty__remove" data-remove aria-label="حذف من السلة">
+                            <?php tawfeer_the_icon('trash-2', array('size' => 16)); ?>
+                        </button>
+                        <div class="tf-qty__controls">
+                            <button type="button" data-dec aria-label="تقليل"><?php tawfeer_the_icon('minus', array('size' => 16)); ?></button>
+                            <span data-qty>1</span>
+                            <button type="button" data-inc aria-label="زيادة"><?php tawfeer_the_icon('plus', array('size' => 16)); ?></button>
+                        </div>
                     </div>
                 </div>
             <?php else : ?>

@@ -902,7 +902,8 @@ body.tf-search-open {
   flex: 0 0 auto;
 }
 .tf-qty__add[hidden],
-.tf-qty__controls[hidden] {
+.tf-qty__controls[hidden],
+.tf-qty__in-cart[hidden] {
   display: none !important;
 }
 @media (hover: hover) {
@@ -912,11 +913,48 @@ body.tf-search-open {
   }
 }
 .tf-qty__add:active { transform: scale(0.98); }
+.tf-qty__in-cart {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.tf-qty__remove {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid rgba(185, 28, 28, 0.18);
+  border-radius: 50%;
+  background: #fff;
+  color: #b91c1c;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(20, 38, 43, 0.06);
+}
+.tf-qty__remove .tf-icon,
+.tf-qty__remove svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+@media (hover: hover) {
+  .tf-qty__remove:hover {
+    background: #fef2f2;
+    border-color: rgba(185, 28, 28, 0.35);
+    transform: translateY(-1px);
+  }
+}
+.tf-qty__remove:active { transform: scale(0.96); }
 .tf-qty__controls {
   display: grid;
   grid-template-columns: 42px 1fr 42px;
   align-items: center;
   min-height: 44px;
+  flex: 1;
+  min-width: 0;
   background: var(--brand-primary);
   color: #fff;
   border-radius: 999px;
@@ -937,8 +975,14 @@ body.tf-search-open {
 }
 .tf-qty__controls button:active { background: rgba(255, 255, 255, 0.22); }
 .tf-qty__controls span { text-align: center; font-weight: 800; }
+.tf-qty__controls--cart {
+  max-width: 132px;
+  min-height: 36px;
+  box-shadow: none;
+}
+.tf-qty__controls--cart button { height: 36px; }
 .tf-qty--lg .tf-qty__add,
-.tf-qty--lg .tf-qty__controls { max-width: 280px; }
+.tf-qty--lg .tf-qty__in-cart { max-width: 320px; }
 
 .tf-btn--primary { background: var(--brand-primary); color: #fff; }
 .tf-btn--accent { background: var(--brand-accent); color: #fff; }
@@ -1007,6 +1051,26 @@ body.tf-search-open {
 .tf-cart-line img {
   width: 56px; height: 56px; border-radius: 10px; object-fit: contain; background: #f8fafc;
   transition: transform var(--dur) var(--ease-out);
+}
+.tf-cart-line__info {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.tf-cart-line__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.tf-cart-line__actions .tf-qty__remove {
+  width: 36px;
+  height: 36px;
+}
+.tf-cart-line__total {
+  align-self: start;
+  padding-top: 2px;
+  white-space: nowrap;
 }
 @media (hover: hover) {
   .tf-cart-line:hover img { transform: scale(1.04); }
