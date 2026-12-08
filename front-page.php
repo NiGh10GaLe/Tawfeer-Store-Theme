@@ -23,7 +23,6 @@ get_template_part('template-parts/category-strip');
     <div class="tf-container">
         <div class="tf-section-head">
             <h1>منتجاتنا</h1>
-            <p>اختر اللي محتاجه واضغط + أضف — الأوردر يوصلك لباب البيت</p>
         </div>
         <div class="tf-grid">
             <?php
