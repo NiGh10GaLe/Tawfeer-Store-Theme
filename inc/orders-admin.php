@@ -175,6 +175,7 @@ function tawfeer_render_order_meta_box($post) {
     $last     = (string) get_post_meta($post->ID, '_tawfeer_last_name', true);
     $phone    = (string) get_post_meta($post->ID, '_tawfeer_phone', true);
     $address  = (string) get_post_meta($post->ID, '_tawfeer_address', true);
+    $notes    = trim((string) get_post_meta($post->ID, '_tawfeer_notes', true));
     $village  = (string) get_post_meta($post->ID, '_tawfeer_village', true);
     $gov      = (string) get_post_meta($post->ID, '_tawfeer_governorate', true);
     $country  = (string) get_post_meta($post->ID, '_tawfeer_country', true);
@@ -241,6 +242,12 @@ function tawfeer_render_order_meta_box($post) {
                         <dt>العنوان</dt>
                         <dd><?php echo esc_html($address); ?></dd>
                     </div>
+                    <?php if ($notes !== '') : ?>
+                        <div>
+                            <dt>ملاحظات</dt>
+                            <dd><?php echo nl2br(esc_html($notes)); ?></dd>
+                        </div>
+                    <?php endif; ?>
                     <div>
                         <dt>المنطقة</dt>
                         <dd><?php echo esc_html(trim(implode('، ', array_filter(array($village, $gov, $country ?: 'مصر'))))); ?></dd>

@@ -46,12 +46,6 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
                 <span><?php echo esc_html($settings['shipping_note']); ?></span>
             </div>
 
-            <div class="tf-geo-badges">
-                <span class="tf-inline-icon"><?php tawfeer_the_icon('globe', array('size' => 14)); ?> الدولة: <?php echo esc_html($settings['country']); ?></span>
-                <span class="tf-inline-icon"><?php tawfeer_the_icon('map', array('size' => 14)); ?> المحافظة: <?php echo esc_html($settings['governorate']); ?></span>
-                <span class="tf-inline-icon"><?php tawfeer_the_icon('map-pin', array('size' => 14)); ?> القرية: <?php echo esc_html($settings['village']); ?></span>
-            </div>
-
             <?php
             $placed = isset($_GET['placed']) ? sanitize_text_field(wp_unslash($_GET['placed'])) : '';
             if ($placed !== '') :
@@ -152,6 +146,10 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
                 </label>
                 <label><span class="tf-inline-icon"><?php tawfeer_the_icon('home', array('size' => 14)); ?> تفاصيل العنوان بالكامل</span>
                     <textarea name="address" rows="3" placeholder="الشارع، رقم المنزل، علامة مميزة" required><?php echo esc_textarea($address); ?></textarea>
+                </label>
+                <label>
+                    <span class="tf-inline-icon"><?php tawfeer_the_icon('sticky-note', array('size' => 14)); ?> ملاحظات / تفاصيل الطلب <small class="tf-field-optional">(اختياري)</small></span>
+                    <textarea name="notes" rows="3" placeholder="مثال: اتصل قبل الوصول، تفاصيل إضافية للطلب..."></textarea>
                 </label>
                 <?php if (!$logged) : ?>
                     <div class="tf-checkout-account-fields" id="tf-checkout-account-fields" hidden>

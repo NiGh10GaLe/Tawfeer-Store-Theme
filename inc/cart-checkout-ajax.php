@@ -176,6 +176,8 @@ function tawfeer_ajax_place_order() {
     $is_guest = false;
     $user_id  = 0;
 
+    $notes = isset($_POST['notes']) ? sanitize_textarea_field(wp_unslash($_POST['notes'])) : '';
+
     if (is_user_logged_in()) {
         $user       = wp_get_current_user();
         $first_name = isset($_POST['first_name']) ? sanitize_text_field(wp_unslash($_POST['first_name'])) : $user->first_name;
@@ -268,6 +270,7 @@ function tawfeer_ajax_place_order() {
         '_tawfeer_last_name'    => $last_name,
         '_tawfeer_phone'        => $phone,
         '_tawfeer_address'      => $address,
+        '_tawfeer_notes'        => $notes,
         '_tawfeer_country'      => $settings['country'],
         '_tawfeer_governorate'  => $settings['governorate'],
         '_tawfeer_village'      => $settings['village'],

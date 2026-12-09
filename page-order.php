@@ -137,6 +137,15 @@ $order       = $order_no !== '' ? tawfeer_get_customer_order_by_number($order_no
                                 <span class="tf-order-delivery__label"><?php tawfeer_the_icon('map-pin', array('size' => 14)); ?> العنوان</span>
                                 <strong><?php echo esc_html((string) get_post_meta($order->ID, '_tawfeer_address', true)); ?></strong>
                             </li>
+                            <?php
+                            $order_notes = trim((string) get_post_meta($order->ID, '_tawfeer_notes', true));
+                            if ($order_notes !== '') :
+                                ?>
+                                <li>
+                                    <span class="tf-order-delivery__label"><?php tawfeer_the_icon('sticky-note', array('size' => 14)); ?> ملاحظات</span>
+                                    <strong><?php echo nl2br(esc_html($order_notes)); ?></strong>
+                                </li>
+                            <?php endif; ?>
                             <li>
                                 <span class="tf-order-delivery__label"><?php tawfeer_the_icon('coins', array('size' => 14)); ?> الدفع</span>
                                 <strong>عند الاستلام</strong>

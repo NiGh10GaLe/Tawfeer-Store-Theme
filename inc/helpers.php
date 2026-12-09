@@ -306,6 +306,7 @@ function tawfeer_get_order_whatsapp_url($order_id) {
     $name     = trim(get_post_meta($order_id, '_tawfeer_first_name', true) . ' ' . get_post_meta($order_id, '_tawfeer_last_name', true));
     $phone    = (string) get_post_meta($order_id, '_tawfeer_phone', true);
     $address  = (string) get_post_meta($order_id, '_tawfeer_address', true);
+    $notes    = trim((string) get_post_meta($order_id, '_tawfeer_notes', true));
     $village  = (string) get_post_meta($order_id, '_tawfeer_village', true);
     $gov      = (string) get_post_meta($order_id, '_tawfeer_governorate', true);
     $subtotal = (float) get_post_meta($order_id, '_tawfeer_subtotal', true);
@@ -321,6 +322,9 @@ function tawfeer_get_order_whatsapp_url($order_id) {
         'الموبايل: ' . $phone,
         'العنوان: ' . $address,
     );
+    if ($notes !== '') {
+        $lines[] = 'ملاحظات: ' . $notes;
+    }
     if ($village !== '' || $gov !== '') {
         $lines[] = 'الموقع: ' . trim($village . ($village && $gov ? '، ' : '') . $gov);
     }

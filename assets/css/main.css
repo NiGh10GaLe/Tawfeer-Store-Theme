@@ -1210,6 +1210,11 @@ body.tawfeer-checkout .tf-whatsapp-float {
 .tf-form { display: grid; gap: 12px; margin-top: 12px; }
 .tf-form__row { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
 .tf-form label { display: grid; gap: 6px; font-weight: 700; }
+.tf-field-optional {
+  color: var(--brand-muted);
+  font-weight: 600;
+  font-size: 0.82em;
+}
 .tf-form input, .tf-form textarea {
   border: 1px solid var(--brand-line);
   border-radius: 12px;

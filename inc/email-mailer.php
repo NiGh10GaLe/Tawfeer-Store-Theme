@@ -57,6 +57,7 @@ function tawfeer_build_order_email_html($order_id) {
     $last     = get_post_meta($order_id, '_tawfeer_last_name', true);
     $phone    = get_post_meta($order_id, '_tawfeer_phone', true);
     $address  = get_post_meta($order_id, '_tawfeer_address', true);
+    $notes    = trim((string) get_post_meta($order_id, '_tawfeer_notes', true));
     $village  = get_post_meta($order_id, '_tawfeer_village', true);
     $gov      = get_post_meta($order_id, '_tawfeer_governorate', true);
     $subtotal = (float) get_post_meta($order_id, '_tawfeer_subtotal', true);
@@ -140,7 +141,8 @@ function tawfeer_build_order_email_html($order_id) {
               <p style="margin:0 0 8px;text-align:right;"><strong>التاريخ:</strong> ' . tawfeer_email_text($date) . '</p>
               <p style="margin:0 0 8px;text-align:right;"><strong>العميل:</strong> ' . tawfeer_email_text(trim($first . ' ' . $last)) . '</p>
               <p style="margin:0 0 8px;text-align:right;"><strong>الهاتف:</strong> <a href="tel:' . esc_attr($phone) . '" style="color:' . esc_attr($primary) . ';direction:ltr;unicode-bidi:embed;display:inline-block;">' . tawfeer_email_text($phone) . '</a></p>
-              <p style="margin:0 0 18px;text-align:right;"><strong>العنوان:</strong> ' . tawfeer_email_text($address) . ' — ' . tawfeer_email_text($village) . '، ' . tawfeer_email_text($gov) . '</p>
+              <p style="margin:0 0 ' . ($notes !== '' ? '8' : '18') . 'px;text-align:right;"><strong>العنوان:</strong> ' . tawfeer_email_text($address) . ' — ' . tawfeer_email_text($village) . '، ' . tawfeer_email_text($gov) . '</p>
+              ' . ($notes !== '' ? '<p style="margin:0 0 18px;text-align:right;"><strong>ملاحظات:</strong> ' . nl2br(tawfeer_email_text($notes)) . '</p>' : '') . '
 
               <table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="width:100%;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
                 <tr style="background-color:#f8fafc;">
