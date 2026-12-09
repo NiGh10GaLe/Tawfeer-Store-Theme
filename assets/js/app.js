@@ -4,7 +4,33 @@
   if (typeof tawfeerData === 'undefined') return;
 
   const money = (n) => Number(n || 0).toFixed(2) + ' ' + tawfeerData.currency;
-  const state = { cart: null, searchTimer: null };
+  const state = {
+    cart: null,
+    searchTimer: null,
+    storeOpen: tawfeerData.storeOpen !== false,
+  };
+
+  function storeClosedMessage() {
+    return tawfeerData.storeMessage || tawfeerData.i18n.storeClosed || 'الطلب متاح في مواعيد العمل فقط.';
+  }
+
+  function assertStoreOpen() {
+    if (state.storeOpen) return true;
+    alert(storeClosedMessage());
+    return false;
+  }
+
+  function syncStoreOpen(open) {
+    state.storeOpen = open !== false;
+    document.body.classList.toggle('tf-store-closed', !state.storeOpen);
+    const placeBtn = document.getElementById('tf-place-order');
+    if (placeBtn) placeBtn.disabled = !state.storeOpen;
+    const checkoutBtn = document.getElementById('tf-checkout-btn');
+    if (checkoutBtn) {
+      if (state.storeOpen) checkoutBtn.removeAttribute('aria-disabled');
+      else checkoutBtn.setAttribute('aria-disabled', 'true');
+    }
+  }
 
   function icon(name, className) {
     const cls = className ? 'tf-icon ' + className : 'tf-icon';
@@ -151,6 +177,9 @@
     const json = await api('tawfeer_get_cart', {}, 'POST');
     if (json && json.success) {
       state.cart = json.data;
+      if (typeof json.data.store_open !== 'undefined') {
+        syncStoreOpen(json.data.store_open);
+      }
       renderCart();
     }
   }
@@ -159,6 +188,9 @@
     const json = await api('tawfeer_update_cart', { product_id: productId, qty: qty });
     if (json && json.success) {
       state.cart = json.data;
+      if (typeof json.data.store_open !== 'undefined') {
+        syncStoreOpen(json.data.store_open);
+      }
       renderCart();
     } else {
       alert((json && json.data && json.data.message) || tawfeerData.i18n.error);
@@ -199,6 +231,12 @@
     if (cartInc) {
       const line = cartInc.closest('.tf-cart-line');
       if (line) setQty(line.getAttribute('data-product-id'), currentQty(line.getAttribute('data-product-id')) + 1);
+      return;
+    }
+    const checkoutBtn = e.target.closest('#tf-checkout-btn');
+    if (checkoutBtn && !state.storeOpen) {
+      e.preventDefault();
+      alert(storeClosedMessage());
       return;
     }
     const cartDec = e.target.closest('[data-cart-dec]');
@@ -435,6 +473,10 @@
       e.preventDefault();
       const msg = document.getElementById('tf-checkout-msg');
       const btn = document.getElementById('tf-place-order');
+      if (!assertStoreOpen()) {
+        setFormMsg(msg, 'error', storeClosedMessage());
+        return;
+      }
       const phoneInput = form.querySelector('#tf-checkout-phone, [name="phone"]');
       if (!validatePhoneInput(phoneInput, true)) {
         if (phoneInput) phoneInput.focus();
@@ -711,6 +753,7 @@
     }, 300);
   }
 
+  syncStoreOpen(state.storeOpen);
   refreshIcons();
   refreshCart();
 })();

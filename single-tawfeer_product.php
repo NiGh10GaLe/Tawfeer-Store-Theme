@@ -30,6 +30,7 @@ while (have_posts()) :
                 ?>
             </div>
             <div class="tf-single__info">
+                <?php tawfeer_the_store_hours_notice(); ?>
                 <h1><?php the_title(); ?></h1>
                 <?php if ($unit) : ?><p class="tf-pill"><?php echo esc_html($unit); ?></p><?php endif; ?>
                 <div class="tf-card__price tf-card__price--lg">

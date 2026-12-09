@@ -726,6 +726,22 @@ body.tf-search-open {
 .tf-alert--success {
   background: #ecfdf5; border-color: #a7f3d0; color: #065f46; border-right-color: #059669;
 }
+.tf-alert--closed {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+  border-right-color: #dc2626;
+  margin-bottom: 10px;
+}
+.tf-alert--closed .tf-icon { color: #dc2626; }
+.tf-hero-note .tf-alert--closed + .tf-alert { margin-top: 0; }
+body.tf-store-closed #tf-place-order,
+body.tf-store-closed #tf-checkout-btn {
+  opacity: 0.55;
+  pointer-events: none;
+  cursor: not-allowed;
+  filter: grayscale(0.15);
+}
 .tf-alert--spaced {
   margin: 0 0 18px;
   display: flex;

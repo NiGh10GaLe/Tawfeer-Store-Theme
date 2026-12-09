@@ -167,6 +167,10 @@ function tawfeer_upsert_customer($first_name, $last_name, $phone, $address, $pas
 function tawfeer_ajax_place_order() {
     tawfeer_ajax_verify();
 
+    if (!tawfeer_is_store_open()) {
+        wp_send_json_error(array('message' => tawfeer_store_closed_message()), 403);
+    }
+
     $details = tawfeer_cart_details();
     if (empty($details['items'])) {
         wp_send_json_error(array('message' => 'السلة فارغة'), 400);

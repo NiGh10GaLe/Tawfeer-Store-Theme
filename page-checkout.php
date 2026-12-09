@@ -41,6 +41,7 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
                 <?php tawfeer_the_icon('check-circle', array('size' => 26)); ?>
                 <span>إتمام الطلب</span>
             </h1>
+            <?php tawfeer_the_store_hours_notice(); ?>
             <div class="tf-alert">
                 <?php tawfeer_the_icon('truck', array('size' => 18)); ?>
                 <span><?php echo esc_html($settings['shipping_note']); ?></span>
@@ -170,7 +171,7 @@ $address  = $logged ? (string) get_user_meta($user->ID, 'tawfeer_address', true)
                     <?php tawfeer_the_icon('coins', array('size' => 16)); ?>
                     <span>الدفع عند الاستلام (COD) — رسوم التوصيل <?php echo esc_html(tawfeer_money($settings['shipping_fee'])); ?></span>
                 </p>
-                <button type="submit" class="tf-btn tf-btn--primary tf-btn--block" id="tf-place-order">
+                <button type="submit" class="tf-btn tf-btn--primary tf-btn--block" id="tf-place-order" <?php disabled(!tawfeer_is_store_open()); ?>>
                     <?php tawfeer_the_icon('send', array('size' => 18)); ?>
                     <span>تأكيد الطلب</span>
                 </button>

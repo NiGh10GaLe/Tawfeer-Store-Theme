@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAWFEER_VERSION', '1.6.37');
+define('TAWFEER_VERSION', '1.6.38');
 define('TAWFEER_DIR', get_template_directory());
 define('TAWFEER_URI', get_template_directory_uri());
 
@@ -128,18 +128,22 @@ function tawfeer_enqueue_assets() {
         true
     );
 
+    $store_open = tawfeer_is_store_open();
     wp_localize_script('tawfeer-app', 'tawfeerData', array(
-        'ajaxUrl'     => admin_url('admin-ajax.php'),
-        'nonce'       => wp_create_nonce('tawfeer_cart'),
-        'currency'    => 'ج.م',
-        'checkoutUrl' => tawfeer_get_page_url('checkout'),
-        'ordersUrl'   => tawfeer_get_page_url('my-orders'),
-        'loginUrl'    => tawfeer_get_page_url('login'),
-        'registerUrl' => tawfeer_get_page_url('register'),
-        'accountUrl'  => tawfeer_get_page_url('account'),
-        'orderUrl'    => tawfeer_get_page_url('order'),
-        'homeUrl'     => home_url('/'),
-        'i18n'        => array(
+        'ajaxUrl'       => admin_url('admin-ajax.php'),
+        'nonce'         => wp_create_nonce('tawfeer_cart'),
+        'currency'      => 'ج.م',
+        'checkoutUrl'   => tawfeer_get_page_url('checkout'),
+        'ordersUrl'     => tawfeer_get_page_url('my-orders'),
+        'loginUrl'      => tawfeer_get_page_url('login'),
+        'registerUrl'   => tawfeer_get_page_url('register'),
+        'accountUrl'    => tawfeer_get_page_url('account'),
+        'orderUrl'      => tawfeer_get_page_url('order'),
+        'homeUrl'       => home_url('/'),
+        'storeOpen'     => $store_open,
+        'storeMessage'  => tawfeer_store_closed_message(),
+        'storeHours'    => tawfeer_store_hours()['label'],
+        'i18n'          => array(
             'added'       => __('تمت الإضافة', 'tawfeer'),
             'emptyCart'   => __('السلة فارغة', 'tawfeer'),
             'shipping'    => __('رسوم التوصيل', 'tawfeer'),
@@ -148,10 +152,25 @@ function tawfeer_enqueue_assets() {
             'items'       => __('أصناف', 'tawfeer'),
             'searchEmpty' => __('لا توجد نتائج', 'tawfeer'),
             'error'       => __('حدث خطأ، حاول مرة أخرى', 'tawfeer'),
+            'storeClosed' => tawfeer_store_closed_message(),
         ),
     ));
 }
 add_action('wp_enqueue_scripts', 'tawfeer_enqueue_assets');
+
+/**
+ * Mark body when store ordering is closed.
+ *
+ * @param string[] $classes Body classes.
+ * @return string[]
+ */
+function tawfeer_body_class_store_hours($classes) {
+    if (!tawfeer_is_store_open()) {
+        $classes[] = 'tf-store-closed';
+    }
+    return $classes;
+}
+add_filter('body_class', 'tawfeer_body_class_store_hours');
 
 /**
  * Admin assets.

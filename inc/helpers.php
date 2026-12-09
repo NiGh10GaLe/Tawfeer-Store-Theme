@@ -65,6 +65,60 @@ function tawfeer_money($amount) {
 }
 
 /**
+ * Store ordering hours (Egypt / Africa/Cairo).
+ * Open daily from 10:00 to 24:00 (midnight).
+ *
+ * @return array{timezone:string,open:int,close:int,label:string}
+ */
+function tawfeer_store_hours() {
+    return array(
+        'timezone' => 'Africa/Cairo',
+        'open'     => 10, // 10:00
+        'close'    => 24, // midnight
+        'label'    => 'من 10 صباحًا إلى 12 منتصف الليل',
+    );
+}
+
+/**
+ * Whether the store currently accepts orders (Egypt time).
+ *
+ * @return bool
+ */
+function tawfeer_is_store_open() {
+    $hours = tawfeer_store_hours();
+    try {
+        $now = new DateTime('now', new DateTimeZone($hours['timezone']));
+    } catch (Exception $e) {
+        $now = new DateTime('now');
+    }
+    $hour = (int) $now->format('G');
+    return $hour >= (int) $hours['open'] && $hour < (int) $hours['close'];
+}
+
+/**
+ * Closed-store message for customers.
+ *
+ * @return string
+ */
+function tawfeer_store_closed_message() {
+    $hours = tawfeer_store_hours();
+    return 'تقدر تضيف للسلة في أي وقت. إتمام الطلب متاح يوميًا ' . $hours['label'] . ' بتوقيت مصر.';
+}
+
+/**
+ * Echo a closed-hours alert when ordering is unavailable.
+ */
+function tawfeer_the_store_hours_notice() {
+    if (tawfeer_is_store_open()) {
+        return;
+    }
+    echo '<div class="tf-alert tf-alert--closed" role="status">';
+    tawfeer_the_icon('clock', array('size' => 18));
+    echo '<span>' . esc_html(tawfeer_store_closed_message()) . '</span>';
+    echo '</div>';
+}
+
+/**
  * Normalize Egyptian mobile to 11 digits starting with 01.
  */
 function tawfeer_normalize_phone($phone) {
@@ -181,11 +235,14 @@ function tawfeer_cart_details() {
     $total    = $subtotal + ($count > 0 ? $shipping : 0);
 
     return array(
-        'items'    => $items,
-        'count'    => $count,
-        'subtotal' => $subtotal,
-        'shipping' => $count > 0 ? $shipping : 0,
-        'total'    => $count > 0 ? $total : 0,
+        'items'          => $items,
+        'count'          => $count,
+        'subtotal'       => $subtotal,
+        'shipping'       => $count > 0 ? $shipping : 0,
+        'total'          => $count > 0 ? $total : 0,
+        'store_open'     => tawfeer_is_store_open(),
+        'store_message'  => tawfeer_store_closed_message(),
+        'store_hours'    => tawfeer_store_hours()['label'],
     );
 }
 

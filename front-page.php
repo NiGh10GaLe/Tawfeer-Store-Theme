@@ -12,6 +12,7 @@ get_template_part('template-parts/category-strip');
 
 <section class="tf-hero-note">
     <div class="tf-container">
+        <?php tawfeer_the_store_hours_notice(); ?>
         <div class="tf-alert">
             <?php tawfeer_the_icon('truck', array('size' => 18)); ?>
             <span><?php echo esc_html($settings['shipping_note']); ?></span>

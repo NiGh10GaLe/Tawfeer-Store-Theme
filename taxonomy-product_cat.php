@@ -12,6 +12,7 @@ get_template_part('template-parts/category-strip');
 
 <section class="tf-products">
     <div class="tf-container">
+        <?php tawfeer_the_store_hours_notice(); ?>
         <div class="tf-section-head">
             <h1><?php echo esc_html($term->name); ?></h1>
             <?php if (!empty($term->description)) : ?>
