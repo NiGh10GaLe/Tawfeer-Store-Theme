@@ -20,9 +20,15 @@
     return false;
   }
 
-  function syncStoreOpen(open) {
+  function syncStoreOpen(open, message) {
     state.storeOpen = open !== false;
+    if (typeof message === 'string' && message) tawfeerData.storeMessage = message;
     document.body.classList.toggle('tf-store-closed', !state.storeOpen);
+    document.querySelectorAll('[data-tf-store-notice]').forEach((notice) => {
+      notice.hidden = state.storeOpen;
+      const text = notice.querySelector('[data-tf-store-notice-text]');
+      if (text && !state.storeOpen) text.textContent = storeClosedMessage();
+    });
     const placeBtn = document.getElementById('tf-place-order');
     if (placeBtn) placeBtn.disabled = !state.storeOpen;
     const checkoutBtn = document.getElementById('tf-checkout-btn');
@@ -178,7 +184,7 @@
     if (json && json.success) {
       state.cart = json.data;
       if (typeof json.data.store_open !== 'undefined') {
-        syncStoreOpen(json.data.store_open);
+        syncStoreOpen(json.data.store_open, json.data.store_message);
       }
       renderCart();
     }
@@ -189,7 +195,7 @@
     if (json && json.success) {
       state.cart = json.data;
       if (typeof json.data.store_open !== 'undefined') {
-        syncStoreOpen(json.data.store_open);
+        syncStoreOpen(json.data.store_open, json.data.store_message);
       }
       renderCart();
     } else {
@@ -264,33 +270,76 @@
     }
   });
 
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function searchAllUrl(q) {
+    const url = new URL(tawfeerData.homeUrl, window.location.origin);
+    url.searchParams.set('q', q);
+    return url.pathname + url.search;
+  }
+
   function bindSearch(input, results, rootSelector) {
     if (!input || !results) return;
+    let searchId = 0;
     input.addEventListener('input', () => {
       clearTimeout(state.searchTimer);
       const q = input.value.trim();
+      const id = ++searchId;
       if (q.length < 2) {
         results.hidden = true;
         results.innerHTML = '';
         return;
       }
+      results.innerHTML = '<div class="tf-search__state"><span class="tf-feed__spinner" aria-hidden="true"></span><span>جاري البحث...</span></div>';
+      results.hidden = false;
       state.searchTimer = setTimeout(async () => {
-        const json = await api('tawfeer_search', { q }, 'GET');
+        let json = null;
+        try {
+          json = await api('tawfeer_search', { q }, 'GET');
+        } catch (err) {
+          json = null;
+        }
+        if (id !== searchId) return;
         const items = json?.data?.items || [];
-        if (!items.length) {
-          results.innerHTML = '<div class="tf-search__item"><div class="tf-inline-icon">' + icon('search-x') + '<span>' + tawfeerData.i18n.searchEmpty + '</span></div></div>';
+        const safeQ = escapeHtml(q);
+        if (!json || !json.success) {
+          results.innerHTML = '<div class="tf-search__state">' + icon('wifi-off') + '<span>' + tawfeerData.i18n.error + '</span></div>';
+        } else if (!items.length) {
+          results.innerHTML = `
+            <div class="tf-search__state tf-search__state--empty">
+              ${icon('search-x')}
+              <div>
+                <strong>${tawfeerData.i18n.searchEmpty} لـ «${safeQ}»</strong>
+                <small>جرّب كلمة تانية أو جزء من اسم المنتج.</small>
+              </div>
+            </div>`;
         } else {
           results.innerHTML = items.map((item) => `
-            <a class="tf-search__item" href="${item.url}">
-              ${item.thumb_html || (item.thumb ? '<img src="' + item.thumb + '" alt="" loading="lazy" decoding="async">' : '')}
-              <div><strong>${item.name}</strong><small>${item.unit || ''}</small></div>
-              <span>${money(item.price)}</span>
+            <a class="tf-search__item${item.stock === false ? ' is-out' : ''}" href="${item.url}">
+              <span class="tf-search__thumb">${item.thumb_html || (item.thumb ? '<img src="' + item.thumb + '" alt="" loading="lazy" decoding="async">' : icon('package'))}</span>
+              <span class="tf-search__info">
+                <strong>${item.name}</strong>
+                ${item.unit || item.stock === false ? `<small>${item.unit ? '<span>' + item.unit + '</span>' : ''}${item.stock === false ? '<em>غير متوفر</em>' : ''}</small>` : ''}
+              </span>
+              <span class="tf-search__price">${money(item.price)}</span>
             </a>
-          `).join('');
+          `).join('') + `
+            <a class="tf-search__all" href="${searchAllUrl(q)}">
+              <span>عرض كل النتائج لـ «${safeQ}»</span>
+              ${icon('arrow-left')}
+            </a>`;
         }
         results.hidden = false;
         refreshIcons(results);
       }, 220);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && input.value.trim().length >= 2) {
+        e.preventDefault();
+        window.location.href = searchAllUrl(input.value.trim());
+      }
     });
     document.addEventListener('click', (e) => {
       if (!e.target.closest(rootSelector)) {
@@ -751,6 +800,260 @@
     window.setTimeout(() => {
       window.location.assign(orderWa.href);
     }, 300);
+  }
+
+  function initProductFeed(feed) {
+    const grid = feed.querySelector('[data-tf-feed-grid]');
+    const sentinel = feed.querySelector('[data-tf-feed-sentinel]');
+    const loader = feed.querySelector('[data-tf-feed-loader]');
+    const more = feed.querySelector('[data-tf-feed-more]');
+    const end = feed.querySelector('[data-tf-feed-end]');
+    const summary = feed.querySelector('[data-tf-feed-summary]');
+    const sortForm = document.querySelector('[data-tf-sort]');
+    const sortSelect = sortForm ? sortForm.querySelector('select[name="sort"]') : null;
+    const searchForm = document.querySelector('[data-tf-feed-search]');
+    const searchInput = searchForm ? searchForm.querySelector('input[name="q"]') : null;
+    const searchClear = searchForm ? searchForm.querySelector('[data-tf-feed-search-clear]') : null;
+    if (!grid || !sentinel) return;
+
+    const term = feed.getAttribute('data-term') || '0';
+    const baseUrl = feed.getAttribute('data-base-url') || window.location.pathname;
+    let sort = feed.getAttribute('data-sort') || 'random';
+    let seed = feed.getAttribute('data-seed') || '';
+    let q = feed.getAttribute('data-q') || '';
+    let page = Number(feed.getAttribute('data-page')) || 1;
+    let maxPages = Number(feed.getAttribute('data-max-pages')) || 1;
+    let loading = false;
+    let requestId = 0;
+    let observer = null;
+    let searchTimer = null;
+
+    feed.classList.add('is-enhanced');
+
+    const hasMore = () => page < maxPages;
+
+    function watch() {
+      if (!observer) {
+        if (more) more.hidden = !hasMore();
+        return;
+      }
+      // Re-observing re-fires the callback if the sentinel is still on screen (short pages, fast scroll).
+      observer.unobserve(sentinel);
+      observer.observe(sentinel);
+    }
+
+    function syncEnd() {
+      if (end) end.hidden = hasMore() || page <= 1;
+      if (!hasMore()) {
+        if (observer) observer.unobserve(sentinel);
+        if (more) more.hidden = true;
+      }
+    }
+
+    function appendCards(html, replace) {
+      const tpl = document.createElement('template');
+      tpl.innerHTML = html;
+      const cards = tpl.content.querySelectorAll('.tf-card');
+      if (replace && !cards.length) {
+        grid.replaceChildren(tpl.content);
+        refreshIcons(grid);
+        return;
+      }
+      const seen = new Set(
+        replace ? [] : Array.from(grid.querySelectorAll('.tf-card[data-product-id]')).map((el) => el.getAttribute('data-product-id'))
+      );
+      const frag = document.createDocumentFragment();
+      cards.forEach((card) => {
+        const id = card.getAttribute('data-product-id');
+        if (id && seen.has(id)) return;
+        if (id) seen.add(id);
+        frag.appendChild(card);
+      });
+      if (replace) grid.replaceChildren(frag);
+      else grid.appendChild(frag);
+      refreshIcons(grid);
+      syncQtyUI();
+    }
+
+    // Carry search and sort over when the visitor switches category from the strip.
+    function syncFilterLinks() {
+      document.querySelectorAll('.tf-cats a.tf-tab, .tf-cats a.tf-cat-chip').forEach((link) => {
+        const url = new URL(link.href, window.location.origin);
+        url.searchParams.delete('q');
+        url.searchParams.delete('sort');
+        url.searchParams.delete('seed');
+        if (q) url.searchParams.set('q', q);
+        if (sort !== 'random') url.searchParams.set('sort', sort);
+        link.href = url.pathname + url.search;
+      });
+    }
+
+    function syncUrl() {
+      const url = new URL(baseUrl, window.location.origin);
+      if (q) url.searchParams.set('q', q);
+      if (sort !== 'random') url.searchParams.set('sort', sort);
+      window.history.replaceState(null, '', url.pathname + url.search);
+      syncFilterLinks();
+    }
+
+    function syncSortLabel() {
+      if (!sortSelect) return;
+      const opt = sortSelect.querySelector('option[value="random"]');
+      if (!opt) return;
+      const label = q ? opt.getAttribute('data-search-label') : opt.getAttribute('data-label');
+      if (label) opt.textContent = label;
+    }
+
+    async function fetchPage(target) {
+      const payload = { term, sort, page: target };
+      if (sort === 'random' && seed) payload.seed = seed;
+      if (q) payload.q = q;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const json = await api('tawfeer_load_products', payload, 'GET');
+          if (json && json.success) return json.data;
+        } catch (err) {
+          // Retried once below.
+        }
+        await new Promise((r) => setTimeout(r, 700));
+      }
+      return null;
+    }
+
+    async function load(target, replace) {
+      const id = ++requestId;
+      loading = true;
+      if (loader) loader.hidden = false;
+      if (more) more.hidden = true;
+      if (end) end.hidden = true;
+      if (replace) feed.classList.add('is-sorting');
+
+      const data = await fetchPage(target);
+      if (id !== requestId) return;
+
+      loading = false;
+      if (loader) loader.hidden = true;
+      feed.classList.remove('is-sorting');
+
+      if (!data) {
+        if (observer) observer.unobserve(sentinel);
+        if (more) more.hidden = false;
+        return;
+      }
+
+      page = Number(data.page) || target;
+      maxPages = Number(data.max_pages) || page;
+      if (data.seed) seed = String(data.seed);
+      feed.setAttribute('data-page', String(page));
+      feed.setAttribute('data-sort', sort);
+      feed.setAttribute('data-seed', seed);
+      feed.setAttribute('data-q', q);
+      if (summary && replace) {
+        summary.textContent = data.summary || '';
+        summary.hidden = !q;
+      }
+      appendCards(data.html || '', replace);
+      syncEnd();
+      if (hasMore()) watch();
+    }
+
+    function loadNext() {
+      if (loading || !hasMore()) return;
+      load(page + 1, false);
+    }
+
+    function reload(scrollToFeed) {
+      syncUrl();
+      if (scrollToFeed) {
+        const top = feed.getBoundingClientRect().top + window.scrollY - 120;
+        if (window.scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      }
+      page = 0;
+      maxPages = 1;
+      load(1, true);
+    }
+
+    function applySort(next) {
+      sort = next;
+      // A fresh shuffle each time the visitor picks random again.
+      if (sort === 'random') seed = String(Math.floor(Math.random() * 999999) + 1);
+      reload(true);
+    }
+
+    function applySearch(next) {
+      next = next.trim().slice(0, 80);
+      if (next.length === 1) return;
+      if (next === q) return;
+      q = next;
+      if (searchClear) searchClear.hidden = !q;
+      syncSortLabel();
+      reload(false);
+    }
+
+    if (more) {
+      more.addEventListener('click', () => {
+        if (page < 1) load(1, true);
+        else loadNext();
+      });
+    }
+
+    if (sortForm && sortSelect) {
+      sortForm.addEventListener('submit', (e) => e.preventDefault());
+      sortSelect.addEventListener('change', () => {
+        const field = sortSelect.closest('.tf-sort__field');
+        if (field) field.classList.toggle('is-custom', sortSelect.value !== 'random');
+        applySort(sortSelect.value);
+      });
+    }
+
+    if (searchForm && searchInput) {
+      searchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        applySearch(searchInput.value);
+        searchInput.blur();
+      });
+      searchInput.addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        if (searchClear) searchClear.hidden = !searchInput.value;
+        searchTimer = setTimeout(() => applySearch(searchInput.value), 350);
+      });
+      if (searchClear) {
+        searchClear.addEventListener('click', () => {
+          clearTimeout(searchTimer);
+          searchInput.value = '';
+          applySearch('');
+          searchInput.focus();
+        });
+      }
+    }
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver((entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadNext();
+      }, { rootMargin: '0px 0px 800px 0px' });
+    }
+
+    syncFilterLinks();
+    syncEnd();
+    if (hasMore()) watch();
+  }
+
+  document.querySelectorAll('[data-tf-feed]').forEach(initProductFeed);
+
+  const topbar = document.querySelector('[data-tf-topbar]');
+  if (topbar) {
+    const close = topbar.querySelector('[data-tf-topbar-close]');
+    if (close) {
+      close.addEventListener('click', () => {
+        try {
+          localStorage.setItem('tf-topbar-closed', topbar.getAttribute('data-key') || '1');
+        } catch (err) {
+          // Storage blocked: the bar just comes back on the next page.
+        }
+        document.documentElement.classList.add('tf-topbar-off');
+      });
+    }
   }
 
   syncStoreOpen(state.storeOpen);

@@ -9,16 +9,18 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAWFEER_VERSION', '1.6.38');
+define('TAWFEER_VERSION', '1.6.50');
 define('TAWFEER_DIR', get_template_directory());
 define('TAWFEER_URI', get_template_directory_uri());
 
 require_once TAWFEER_DIR . '/inc/helpers.php';
+require_once TAWFEER_DIR . '/inc/store-hours.php';
 require_once TAWFEER_DIR . '/inc/post-types.php';
 require_once TAWFEER_DIR . '/inc/meta-boxes.php';
 require_once TAWFEER_DIR . '/inc/admin-settings.php';
 require_once TAWFEER_DIR . '/inc/media-optimizer.php';
 require_once TAWFEER_DIR . '/inc/cart-checkout-ajax.php';
+require_once TAWFEER_DIR . '/inc/product-feed.php';
 require_once TAWFEER_DIR . '/inc/auth.php';
 require_once TAWFEER_DIR . '/inc/email-mailer.php';
 require_once TAWFEER_DIR . '/inc/orders-admin.php';
@@ -72,8 +74,12 @@ function tawfeer_taxonomy_query($query) {
         return;
     }
     if ($query->is_tax('product_cat')) {
-        $query->set('post_type', 'tawfeer_product');
-        $query->set('posts_per_page', 48);
+        $feed = tawfeer_product_feed_args(0, 1, tawfeer_feed_request_sort(), tawfeer_feed_request_seed());
+        foreach (array('post_type', 'posts_per_page', 'orderby', 'tawfeer_price_sort') as $key) {
+            if (isset($feed[$key])) {
+                $query->set($key, $feed[$key]);
+            }
+        }
     }
 }
 add_action('pre_get_posts', 'tawfeer_taxonomy_query');

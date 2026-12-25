@@ -43,8 +43,10 @@ if (is_wp_error($parents)) {
             </button>
         </div>
         <div class="tf-search tf-search--modal" id="tf-search-modal-field">
-            <span class="tf-search__icon" aria-hidden="true"><?php tawfeer_the_icon('search', array('size' => 18)); ?></span>
-            <input type="search" id="tf-search-input-modal" class="tf-search__input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
+            <div class="tf-search__field">
+                <span class="tf-search__icon" aria-hidden="true"><?php tawfeer_the_icon('search', array('size' => 18)); ?></span>
+                <input type="search" id="tf-search-input-modal" class="tf-search__input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
+            </div>
             <div class="tf-search__results" id="tf-search-results-modal" hidden></div>
         </div>
     </div>

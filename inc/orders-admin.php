@@ -275,11 +275,34 @@ function tawfeer_render_order_meta_box($post) {
                         <?php else : ?>
                             <?php foreach ($items as $item) : ?>
                                 <tr>
+                                    <?php
+                                    $product_id  = (int) $item['id'];
+                                    $product_url = ($product_id && get_post_type($product_id) === 'tawfeer_product') ? get_permalink($product_id) : '';
+                                    ?>
                                     <td data-label="المنتج">
-                                        <strong><?php echo esc_html($item['name']); ?></strong>
-                                        <?php if (!empty($item['unit'])) : ?>
-                                            <div style="color:#64748b;font-size:12px;font-weight:600;"><?php echo esc_html($item['unit']); ?></div>
-                                        <?php endif; ?>
+                                        <div class="tf-admin-item">
+                                            <?php if ($product_url) : ?>
+                                                <a class="tf-admin-item__thumb" href="<?php echo esc_url($product_url); ?>" target="_blank" rel="noopener">
+                                                    <?php echo tawfeer_product_image($product_id, 'thumbnail', array('sizes' => '56px', 'alt' => $item['name'])); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
+                                                </a>
+                                            <?php else : ?>
+                                                <span class="tf-admin-item__thumb is-missing" title="المنتج لم يعد موجوداً">
+                                                    <span class="dashicons dashicons-format-image" aria-hidden="true"></span>
+                                                </span>
+                                            <?php endif; ?>
+                                            <div class="tf-admin-item__info">
+                                                <?php if ($product_url) : ?>
+                                                    <a class="tf-admin-item__name" href="<?php echo esc_url($product_url); ?>" target="_blank" rel="noopener"><?php echo esc_html($item['name']); ?></a>
+                                                <?php else : ?>
+                                                    <strong class="tf-admin-item__name"><?php echo esc_html($item['name']); ?></strong>
+                                                <?php endif; ?>
+                                                <?php if (!empty($item['unit']) || !empty($item['price'])) : ?>
+                                                    <div class="tf-admin-item__meta">
+                                                        <?php echo esc_html(trim(($item['unit'] ? $item['unit'] . ' · ' : '') . tawfeer_money((float) $item['price']) . ' للوحدة')); ?>
+                                                    </div>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
                                     </td>
                                     <td data-label="الكمية"><?php echo (int) $item['qty']; ?></td>
                                     <td data-label="الإجمالي"><?php echo esc_html(tawfeer_money(isset($item['line']) ? (float) $item['line'] : ((float) $item['price'] * (int) $item['qty']))); ?></td>
@@ -368,13 +391,8 @@ function tawfeer_order_admin_assets($hook) {
         TAWFEER_VERSION
     );
 
-    wp_enqueue_script(
-        'tawfeer-admin-orders',
-        TAWFEER_URI . '/assets/js/admin-orders.js',
-        array(),
-        TAWFEER_VERSION,
-        true
-    );
+    wp_register_script('tawfeer-admin-orders', false, array(), TAWFEER_VERSION, true);
+    wp_enqueue_script('tawfeer-admin-orders');
 
     $nonce = wp_create_nonce('tawfeer_admin');
     $js    = <<<JS

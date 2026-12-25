@@ -13,7 +13,7 @@ if (!defined('ABSPATH')) {
  * Default store settings.
  */
 function tawfeer_default_settings() {
-    return array(
+    return tawfeer_hours_default_settings() + array(
         'logo_id'            => 0,
         'brand_primary'      => '#1a4d56',
         'brand_accent'       => '#c4783a',
@@ -24,6 +24,7 @@ function tawfeer_default_settings() {
         'governorate'        => 'الدقهلية',
         'village'            => 'البرامون',
         'shipping_fee'       => 20,
+        'topbar_enabled'     => 1,
         'shipping_note'      => 'التوصيل داخل قرية البرامون والمناطق التابعة لها مثل كفر البرامون وسرسو البرامون — رسوم التوصيل 20 ج.م',
         'orders_email'       => 'orders@tawfeer-eg.com',
         'smtp_host'          => '',
@@ -62,60 +63,6 @@ function tawfeer_get_settings() {
 function tawfeer_money($amount) {
     $amount = (float) $amount;
     return number_format_i18n($amount, 2) . ' ج.م';
-}
-
-/**
- * Store ordering hours (Egypt / Africa/Cairo).
- * Open daily from 10:00 to 24:00 (midnight).
- *
- * @return array{timezone:string,open:int,close:int,label:string}
- */
-function tawfeer_store_hours() {
-    return array(
-        'timezone' => 'Africa/Cairo',
-        'open'     => 10, // 10:00
-        'close'    => 24, // midnight
-        'label'    => 'من 10 صباحًا إلى 12 منتصف الليل',
-    );
-}
-
-/**
- * Whether the store currently accepts orders (Egypt time).
- *
- * @return bool
- */
-function tawfeer_is_store_open() {
-    $hours = tawfeer_store_hours();
-    try {
-        $now = new DateTime('now', new DateTimeZone($hours['timezone']));
-    } catch (Exception $e) {
-        $now = new DateTime('now');
-    }
-    $hour = (int) $now->format('G');
-    return $hour >= (int) $hours['open'] && $hour < (int) $hours['close'];
-}
-
-/**
- * Closed-store message for customers.
- *
- * @return string
- */
-function tawfeer_store_closed_message() {
-    $hours = tawfeer_store_hours();
-    return 'تقدر تضيف للسلة في أي وقت. إتمام الطلب متاح يوميًا ' . $hours['label'] . ' بتوقيت مصر.';
-}
-
-/**
- * Echo a closed-hours alert when ordering is unavailable.
- */
-function tawfeer_the_store_hours_notice() {
-    if (tawfeer_is_store_open()) {
-        return;
-    }
-    echo '<div class="tf-alert tf-alert--closed" role="status">';
-    tawfeer_the_icon('clock', array('size' => 18));
-    echo '<span>' . esc_html(tawfeer_store_closed_message()) . '</span>';
-    echo '</div>';
 }
 
 /**

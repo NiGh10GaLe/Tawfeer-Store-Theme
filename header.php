@@ -25,6 +25,33 @@ if ($site_tag === '') {
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 
+<?php
+$topbar_text = trim((string) $settings['shipping_note']);
+if (!empty($settings['topbar_enabled']) && $topbar_text !== '') :
+    $topbar_key = substr(md5($topbar_text), 0, 12);
+    ?>
+    <script nowprocket>try{if(localStorage.getItem('tf-topbar-closed')===<?php echo wp_json_encode($topbar_key); ?>)document.documentElement.classList.add('tf-topbar-off');}catch(e){}</script>
+    <div class="tf-topbar" data-tf-topbar data-key="<?php echo esc_attr($topbar_key); ?>" role="region" aria-label="تنبيه المتجر" style="--tf-topbar-duration: <?php echo esc_attr((string) max(18, min(90, (int) round(mb_strlen($topbar_text) * 0.45)))); ?>s;">
+        <div class="tf-topbar__viewport">
+            <div class="tf-topbar__track">
+                <?php for ($group = 0; $group < 2; $group++) : ?>
+                    <div class="tf-topbar__group" <?php echo $group ? 'aria-hidden="true"' : ''; ?>>
+                        <?php for ($i = 0; $i < 4; $i++) : ?>
+                            <span class="tf-topbar__item" <?php echo ($group || $i) ? 'aria-hidden="true"' : ''; ?>>
+                                <?php tawfeer_the_icon('truck', array('size' => 16)); ?>
+                                <span><?php echo esc_html($topbar_text); ?></span>
+                            </span>
+                        <?php endfor; ?>
+                    </div>
+                <?php endfor; ?>
+            </div>
+        </div>
+        <button type="button" class="tf-topbar__close" data-tf-topbar-close aria-label="إغلاق التنبيه">
+            <?php tawfeer_the_icon('x', array('size' => 16)); ?>
+        </button>
+    </div>
+<?php endif; ?>
+
 <header class="tf-header" id="tf-header">
     <div class="tf-container tf-header__inner">
         <a class="tf-logo" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php echo esc_attr($site_name); ?>">
@@ -43,8 +70,10 @@ if ($site_tag === '') {
         </a>
 
         <div class="tf-search tf-search--desktop" id="tf-search">
-            <span class="tf-search__icon" aria-hidden="true"><?php tawfeer_the_icon('search', array('size' => 18)); ?></span>
-            <input type="search" id="tf-search-input" class="tf-search__input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
+            <div class="tf-search__field">
+                <span class="tf-search__icon" aria-hidden="true"><?php tawfeer_the_icon('search', array('size' => 18)); ?></span>
+                <input type="search" id="tf-search-input" class="tf-search__input" placeholder="ابحث عن منتج..." autocomplete="off" aria-label="بحث">
+            </div>
             <div class="tf-search__results" id="tf-search-results" hidden></div>
         </div>
 
