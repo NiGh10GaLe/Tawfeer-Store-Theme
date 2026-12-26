@@ -68,6 +68,7 @@ function tawfeer_ajax_search() {
         'post_status'    => 'publish',
         's'              => $q,
         'posts_per_page' => 8,
+        'orderby'        => 'relevance',
     ));
 
     $items = array();

@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAWFEER_VERSION', '1.6.50');
+define('TAWFEER_VERSION', '1.6.53');
 define('TAWFEER_DIR', get_template_directory());
 define('TAWFEER_URI', get_template_directory_uri());
 
@@ -21,6 +21,7 @@ require_once TAWFEER_DIR . '/inc/admin-settings.php';
 require_once TAWFEER_DIR . '/inc/media-optimizer.php';
 require_once TAWFEER_DIR . '/inc/cart-checkout-ajax.php';
 require_once TAWFEER_DIR . '/inc/product-feed.php';
+require_once TAWFEER_DIR . '/inc/arabic-search.php';
 require_once TAWFEER_DIR . '/inc/auth.php';
 require_once TAWFEER_DIR . '/inc/email-mailer.php';
 require_once TAWFEER_DIR . '/inc/orders-admin.php';

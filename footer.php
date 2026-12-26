@@ -23,9 +23,7 @@ $parents = get_terms(array(
 if (is_wp_error($parents)) {
     $parents = array();
 } else {
-    usort($parents, function ($a, $b) {
-        return (int) get_term_meta($a->term_id, '_tawfeer_cat_order', true) <=> (int) get_term_meta($b->term_id, '_tawfeer_cat_order', true);
-    });
+    tawfeer_sort_cats($parents);
 }
 ?>
 </main>

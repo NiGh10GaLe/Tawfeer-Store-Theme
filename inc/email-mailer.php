@@ -47,7 +47,7 @@ add_action('phpmailer_init', 'tawfeer_phpmailer_init');
  * @return string
  */
 function tawfeer_email_text($text) {
-    return esc_html((string) $text);
+    return esc_html(tawfeer_plain_text($text));
 }
 
 function tawfeer_build_order_email_html($order_id) {

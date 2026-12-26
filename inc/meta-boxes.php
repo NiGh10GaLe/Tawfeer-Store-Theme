@@ -100,7 +100,8 @@ function tawfeer_cat_add_fields() {
     </div>
     <div class="form-field">
         <label for="_tawfeer_cat_order">ترتيب العرض</label>
-        <input type="number" name="_tawfeer_cat_order" id="_tawfeer_cat_order" value="0" min="0">
+        <input type="number" name="_tawfeer_cat_order" id="_tawfeer_cat_order" value="" min="0" placeholder="تلقائي: في النهاية">
+        <p>سيبه فاضي عشان القسم الجديد يظهر في آخر الفلتر.</p>
     </div>
     <?php
 }
@@ -136,12 +137,45 @@ function tawfeer_save_cat_meta($term_id) {
     if (isset($_POST['_tawfeer_cat_thumb'])) {
         update_term_meta($term_id, '_tawfeer_cat_thumb', absint($_POST['_tawfeer_cat_thumb']));
     }
-    if (isset($_POST['_tawfeer_cat_order'])) {
-        update_term_meta($term_id, '_tawfeer_cat_order', absint($_POST['_tawfeer_cat_order']));
-    }
 }
 add_action('created_product_cat', 'tawfeer_save_cat_meta');
 add_action('edited_product_cat', 'tawfeer_save_cat_meta');
+
+/**
+ * Save display order. A new category left without an order gets the next number, so it lands at the end.
+ *
+ * @param int $term_id Term ID.
+ */
+function tawfeer_save_cat_order($term_id) {
+    $posted = isset($_POST['_tawfeer_cat_order']) ? trim((string) wp_unslash($_POST['_tawfeer_cat_order'])) : '';
+    if ($posted !== '') {
+        update_term_meta($term_id, '_tawfeer_cat_order', absint($posted));
+        return;
+    }
+    if (current_filter() !== 'created_product_cat' || get_term_meta($term_id, '_tawfeer_cat_order', true) !== '') {
+        return;
+    }
+    $term = get_term($term_id, 'product_cat');
+    if (!$term instanceof WP_Term) {
+        return;
+    }
+    $max = 0;
+    $siblings = get_terms(array(
+        'taxonomy'   => 'product_cat',
+        'hide_empty' => false,
+        'parent'     => (int) $term->parent,
+    ));
+    if (!is_wp_error($siblings)) {
+        foreach ($siblings as $sibling) {
+            if ((int) $sibling->term_id !== (int) $term_id) {
+                $max = max($max, (int) get_term_meta($sibling->term_id, '_tawfeer_cat_order', true));
+            }
+        }
+    }
+    update_term_meta($term_id, '_tawfeer_cat_order', $max + 1);
+}
+add_action('created_product_cat', 'tawfeer_save_cat_order', 20);
+add_action('edited_product_cat', 'tawfeer_save_cat_order', 20);
 
 /**
  * Add thumbnail column to product_cat list table.

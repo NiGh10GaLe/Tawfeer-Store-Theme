@@ -66,6 +66,28 @@ function tawfeer_money($amount) {
 }
 
 /**
+ * Sort product categories by their saved order; categories without an order (0) go last, oldest first.
+ *
+ * @param WP_Term[] $terms Categories.
+ */
+function tawfeer_sort_cats(&$terms) {
+    if (!is_array($terms)) {
+        return;
+    }
+    usort($terms, function ($a, $b) {
+        $oa = (int) get_term_meta($a->term_id, '_tawfeer_cat_order', true);
+        $ob = (int) get_term_meta($b->term_id, '_tawfeer_cat_order', true);
+        if ($oa > 0 && $ob > 0 && $oa !== $ob) {
+            return $oa <=> $ob;
+        }
+        if (($oa > 0) !== ($ob > 0)) {
+            return $oa > 0 ? -1 : 1;
+        }
+        return (int) $a->term_id <=> (int) $b->term_id;
+    });
+}
+
+/**
  * Normalize Egyptian mobile to 11 digits starting with 01.
  */
 function tawfeer_normalize_phone($phone) {
@@ -163,7 +185,7 @@ function tawfeer_cart_details() {
         $thumb = get_the_post_thumbnail_url($product_id, 'thumbnail');
         $items[] = array(
             'id'        => $product_id,
-            'name'      => get_the_title($product_id),
+            'name'      => tawfeer_plain_text(get_the_title($product_id)),
             'qty'       => $qty,
             'price'     => $price,
             'line'      => $line,
@@ -307,17 +329,17 @@ function tawfeer_get_order_whatsapp_url($order_id) {
     }
 
     $order_no = (string) get_post_meta($order_id, '_tawfeer_order_number', true);
-    $name     = trim(get_post_meta($order_id, '_tawfeer_first_name', true) . ' ' . get_post_meta($order_id, '_tawfeer_last_name', true));
+    $name     = tawfeer_plain_text(get_post_meta($order_id, '_tawfeer_first_name', true) . ' ' . get_post_meta($order_id, '_tawfeer_last_name', true));
     $phone    = (string) get_post_meta($order_id, '_tawfeer_phone', true);
-    $address  = (string) get_post_meta($order_id, '_tawfeer_address', true);
-    $notes    = trim((string) get_post_meta($order_id, '_tawfeer_notes', true));
-    $village  = (string) get_post_meta($order_id, '_tawfeer_village', true);
-    $gov      = (string) get_post_meta($order_id, '_tawfeer_governorate', true);
+    $address  = tawfeer_plain_text(get_post_meta($order_id, '_tawfeer_address', true));
+    $notes    = tawfeer_plain_text(get_post_meta($order_id, '_tawfeer_notes', true));
+    $village  = tawfeer_plain_text(get_post_meta($order_id, '_tawfeer_village', true));
+    $gov      = tawfeer_plain_text(get_post_meta($order_id, '_tawfeer_governorate', true));
     $subtotal = (float) get_post_meta($order_id, '_tawfeer_subtotal', true);
     $shipping = (float) get_post_meta($order_id, '_tawfeer_shipping', true);
     $total    = (float) get_post_meta($order_id, '_tawfeer_total', true);
     $items    = tawfeer_get_order_items($order_id);
-    $site     = get_bloginfo('name', 'display');
+    $site     = tawfeer_plain_text(get_bloginfo('name', 'display'));
 
     $lines = array(
         'طلب جديد من ' . $site,
@@ -379,12 +401,23 @@ function tawfeer_normalize_order_item($item) {
     }
     return array(
         'id'    => isset($item['id']) ? (int) $item['id'] : 0,
-        'name'  => isset($item['name']) ? (string) $item['name'] : '',
+        'name'  => isset($item['name']) ? tawfeer_plain_text($item['name']) : '',
         'qty'   => isset($item['qty']) ? (int) $item['qty'] : 0,
         'price' => isset($item['price']) ? (float) $item['price'] : 0,
         'line'  => isset($item['line']) ? (float) $item['line'] : 0,
-        'unit'  => isset($item['unit']) ? (string) $item['unit'] : '',
+        'unit'  => isset($item['unit']) ? tawfeer_plain_text($item['unit']) : '',
     );
+}
+
+/**
+ * Turn stored text (which may hold HTML entities like &#8211;) into plain text for messages.
+ *
+ * @param mixed $text Raw text.
+ * @return string
+ */
+function tawfeer_plain_text($text) {
+    $text = wp_strip_all_tags((string) $text);
+    return trim(html_entity_decode($text, ENT_QUOTES, 'UTF-8'));
 }
 
 /**

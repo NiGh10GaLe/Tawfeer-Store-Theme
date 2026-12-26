@@ -18,11 +18,7 @@ if (is_wp_error($parents) || empty($parents)) {
     return;
 }
 
-usort($parents, function ($a, $b) {
-    $oa = (int) get_term_meta($a->term_id, '_tawfeer_cat_order', true);
-    $ob = (int) get_term_meta($b->term_id, '_tawfeer_cat_order', true);
-    return $oa <=> $ob;
-});
+tawfeer_sort_cats($parents);
 
 $active_parent = 0;
 $current       = is_tax('product_cat') ? get_queried_object() : null;
@@ -77,9 +73,7 @@ if ($current instanceof WP_Term) {
                 'parent'     => $children_query_parent,
             ));
             if (!is_wp_error($children) && $children) :
-                usort($children, function ($a, $b) {
-                    return (int) get_term_meta($a->term_id, '_tawfeer_cat_order', true) <=> (int) get_term_meta($b->term_id, '_tawfeer_cat_order', true);
-                });
+                tawfeer_sort_cats($children);
                 ?>
                 <div class="tf-cat-slider" data-tf-slider>
                     <button type="button" class="tf-cat-slider__nav" data-tf-prev aria-label="السابق" hidden>
