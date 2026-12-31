@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('TAWFEER_VERSION', '1.6.53');
+define('TAWFEER_VERSION', '1.6.61');
 define('TAWFEER_DIR', get_template_directory());
 define('TAWFEER_URI', get_template_directory_uri());
 
@@ -89,8 +89,6 @@ add_action('pre_get_posts', 'tawfeer_taxonomy_query');
  * Enqueue front assets.
  */
 function tawfeer_enqueue_assets() {
-    $settings = tawfeer_get_settings();
-
     wp_enqueue_style(
         'tawfeer-fonts',
         'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap',
@@ -105,9 +103,11 @@ function tawfeer_enqueue_assets() {
         TAWFEER_VERSION
     );
 
-    $primary = !empty($settings['brand_primary']) ? $settings['brand_primary'] : '#1a4d56';
-    $accent  = !empty($settings['brand_accent']) ? $settings['brand_accent'] : '#c4783a';
-    $css     = ':root{--brand-primary:' . esc_attr($primary) . ';--brand-accent:' . esc_attr($accent) . ';}';
+    $css = ':root{';
+    foreach (tawfeer_color_fields() as $color_key => $color_field) {
+        $css .= $color_field['var'] . ':' . tawfeer_setting_color($color_key) . ';';
+    }
+    $css .= '}';
     wp_add_inline_style('tawfeer-main', $css);
 
     wp_enqueue_script(

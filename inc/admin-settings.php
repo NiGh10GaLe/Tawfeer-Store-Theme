@@ -35,8 +35,13 @@ function tawfeer_sanitize_settings($input) {
     }
 
     $out['logo_id']         = isset($input['logo_id']) ? absint($input['logo_id']) : 0;
-    $out['brand_primary']   = isset($input['brand_primary']) ? sanitize_hex_color($input['brand_primary']) : $defaults['brand_primary'];
-    $out['brand_accent']    = isset($input['brand_accent']) ? sanitize_hex_color($input['brand_accent']) : $defaults['brand_accent'];
+    foreach (array_keys(tawfeer_color_fields()) as $color_key) {
+        if (!isset($input[$color_key])) {
+            continue;
+        }
+        $color = sanitize_hex_color($input[$color_key]);
+        $out[$color_key] = $color ? $color : $defaults[$color_key];
+    }
     $out['phone']           = isset($input['phone']) ? sanitize_text_field($input['phone']) : $defaults['phone'];
     $out['whatsapp']        = isset($input['whatsapp']) ? sanitize_text_field($input['whatsapp']) : $defaults['whatsapp'];
     $out['copyright_text']  = isset($input['copyright_text']) ? sanitize_text_field($input['copyright_text']) : $defaults['copyright_text'];
@@ -102,11 +107,10 @@ function tawfeer_sanitize_settings($input) {
         }
     }
 
-    if (!$out['brand_primary']) {
-        $out['brand_primary'] = $defaults['brand_primary'];
-    }
-    if (!$out['brand_accent']) {
-        $out['brand_accent'] = $defaults['brand_accent'];
+    foreach (array_keys(tawfeer_color_fields()) as $color_key) {
+        if (empty($out[$color_key]) || !sanitize_hex_color($out[$color_key])) {
+            $out[$color_key] = $defaults[$color_key];
+        }
     }
 
     return $out;
@@ -164,14 +168,17 @@ function tawfeer_render_settings_page() {
                             </div>
                         </td>
                     </tr>
+                    <?php foreach (tawfeer_color_fields() as $color_key => $color_field) : ?>
                     <tr>
-                        <th>اللون الأساسي</th>
-                        <td><input type="text" class="tawfeer-color" name="tawfeer_settings[brand_primary]" value="<?php echo esc_attr($s['brand_primary']); ?>"></td>
+                        <th><?php echo esc_html($color_field['label']); ?></th>
+                        <td>
+                            <input type="text" class="tawfeer-color" name="tawfeer_settings[<?php echo esc_attr($color_key); ?>]" value="<?php echo esc_attr(tawfeer_setting_color($color_key)); ?>">
+                            <?php if (!empty($color_field['hint'])) : ?>
+                                <p class="description"><?php echo esc_html($color_field['hint']); ?></p>
+                            <?php endif; ?>
+                        </td>
                     </tr>
-                    <tr>
-                        <th>اللون الثانوي</th>
-                        <td><input type="text" class="tawfeer-color" name="tawfeer_settings[brand_accent]" value="<?php echo esc_attr($s['brand_accent']); ?>"></td>
-                    </tr>
+                    <?php endforeach; ?>
                     <tr>
                         <th>هاتف خدمة العملاء</th>
                         <td><input type="text" class="regular-text" name="tawfeer_settings[phone]" value="<?php echo esc_attr($s['phone']); ?>"></td>
@@ -413,7 +420,7 @@ function tawfeer_render_settings_page() {
             // Persist fields from other tabs so saving one tab doesn't wipe others.
             $media_keys = array('media_optimize_enabled', 'media_convert_webp', 'media_size_threshold_kb', 'media_webp_quality', 'media_max_dimension');
             foreach ($s as $key => $val) {
-                if ($tab === 'brand' && in_array($key, array('logo_id', 'brand_primary', 'brand_accent', 'phone', 'whatsapp', 'copyright_text'), true)) {
+                if ($tab === 'brand' && in_array($key, array_merge(array('logo_id', 'phone', 'whatsapp', 'copyright_text'), array_keys(tawfeer_color_fields())), true)) {
                     continue;
                 }
                 if ($tab === 'shipping' && in_array($key, array('country', 'governorate', 'village', 'shipping_fee', 'shipping_note', 'topbar_enabled'), true)) {

@@ -15,8 +15,27 @@ if (!defined('ABSPATH')) {
 function tawfeer_default_settings() {
     return tawfeer_hours_default_settings() + array(
         'logo_id'            => 0,
-        'brand_primary'      => '#1a4d56',
-        'brand_accent'       => '#c4783a',
+        'brand_primary'      => '#4e8707',
+        'brand_accent'       => '#d56c07',
+        'logo_name_first'    => '#d56c07',
+        'logo_name_second'   => '#4e8707',
+        'brand_bg'           => '#f4efe6',
+        'brand_surface'      => '#ffffff',
+        'brand_ink'          => '#14262b',
+        'brand_muted'        => '#5b6b70',
+        'brand_line'         => '#e4ddd2',
+        'on_brand'           => '#ffffff',
+        'footer_bg'          => '#12343a',
+        'footer_text'        => '#ffffff',
+        'topbar_bg'          => '#4e8707',
+        'topbar_text'        => '#ffffff',
+        'whatsapp_color'     => '#25d366',
+        'success_color'      => '#059669',
+        'danger_color'       => '#b91c1c',
+        'status_received'    => '#0284c7',
+        'status_preparing'   => '#d97706',
+        'status_delivery'    => '#6366f1',
+        'status_delivered'   => '#059669',
         'phone'              => '01027589392',
         'whatsapp'           => '01027589392',
         'copyright_text'     => '© {year} توفير',
@@ -47,8 +66,136 @@ function tawfeer_default_settings() {
 }
 
 /**
- * Get merged settings.
+ * Storefront color settings and the CSS variables they control.
+ *
+ * @return array<string, array{var:string,label:string,hint:string}>
  */
+function tawfeer_color_fields() {
+    return array(
+        'brand_primary'    => array(
+            'var'   => '--brand-primary',
+            'label' => 'اللون الأساسي',
+            'hint'  => 'الأزرار الأساسية، العناوين، والروابط.',
+        ),
+        'brand_accent'     => array(
+            'var'   => '--brand-accent',
+            'label' => 'اللون الثانوي',
+            'hint'  => 'الأسعار، شارات الخصم، وأزرار التمييز.',
+        ),
+        'logo_name_first'  => array(
+            'var'   => '--logo-name-first',
+            'label' => 'لون كلمة توفير في الهيدر',
+            'hint'  => '',
+        ),
+        'logo_name_second' => array(
+            'var'   => '--logo-name-second',
+            'label' => 'لون كلمة البرامون في الهيدر',
+            'hint'  => '',
+        ),
+        'brand_bg'         => array(
+            'var'   => '--brand-bg',
+            'label' => 'خلفية الصفحة',
+            'hint'  => '',
+        ),
+        'brand_surface'    => array(
+            'var'   => '--brand-surface',
+            'label' => 'خلفية البطاقات والنوافذ',
+            'hint'  => '',
+        ),
+        'brand_ink'        => array(
+            'var'   => '--brand-ink',
+            'label' => 'لون النص الأساسي',
+            'hint'  => '',
+        ),
+        'brand_muted'      => array(
+            'var'   => '--brand-muted',
+            'label' => 'لون النص الثانوي',
+            'hint'  => '',
+        ),
+        'brand_line'       => array(
+            'var'   => '--brand-line',
+            'label' => 'لون الحدود',
+            'hint'  => '',
+        ),
+        'on_brand'         => array(
+            'var'   => '--on-brand',
+            'label' => 'لون النص فوق الأزرار الملونة',
+            'hint'  => '',
+        ),
+        'topbar_bg'        => array(
+            'var'   => '--topbar-bg',
+            'label' => 'خلفية الشريط العلوي',
+            'hint'  => '',
+        ),
+        'topbar_text'      => array(
+            'var'   => '--topbar-text',
+            'label' => 'لون نص الشريط العلوي',
+            'hint'  => '',
+        ),
+        'footer_bg'        => array(
+            'var'   => '--footer-bg',
+            'label' => 'خلفية الفوتر',
+            'hint'  => '',
+        ),
+        'footer_text'      => array(
+            'var'   => '--footer-text',
+            'label' => 'لون نص الفوتر',
+            'hint'  => '',
+        ),
+        'whatsapp_color'   => array(
+            'var'   => '--brand-whatsapp',
+            'label' => 'لون زر واتساب',
+            'hint'  => '',
+        ),
+        'success_color'    => array(
+            'var'   => '--brand-success',
+            'label' => 'لون رسائل النجاح',
+            'hint'  => '',
+        ),
+        'danger_color'     => array(
+            'var'   => '--brand-danger',
+            'label' => 'لون رسائل الخطأ',
+            'hint'  => '',
+        ),
+        'status_received'  => array(
+            'var'   => '--status-received',
+            'label' => 'لون حالة تم الاستلام',
+            'hint'  => '',
+        ),
+        'status_preparing' => array(
+            'var'   => '--status-preparing',
+            'label' => 'لون حالة التجهيز',
+            'hint'  => '',
+        ),
+        'status_delivery'  => array(
+            'var'   => '--status-delivery',
+            'label' => 'لون حالة خرج للتوصيل',
+            'hint'  => '',
+        ),
+        'status_delivered' => array(
+            'var'   => '--status-delivered',
+            'label' => 'لون حالة تم التوصيل',
+            'hint'  => '',
+        ),
+    );
+}
+
+/**
+ * Resolve one store color from settings, falling back to the default.
+ *
+ * @param string $key Color setting key.
+ * @return string
+ */
+function tawfeer_setting_color($key) {
+    $settings = tawfeer_get_settings();
+    $defaults = tawfeer_default_settings();
+    $color    = isset($settings[$key]) ? sanitize_hex_color($settings[$key]) : '';
+    if ($color) {
+        return $color;
+    }
+    return isset($defaults[$key]) ? $defaults[$key] : '#000000';
+}
+
 function tawfeer_get_settings() {
     $saved = get_option('tawfeer_settings', array());
     if (!is_array($saved)) {
@@ -503,10 +650,10 @@ function tawfeer_get_order_items($order_id) {
  */
 function tawfeer_order_statuses() {
     return array(
-        'received'         => array('label' => 'تم استلام الطلب بنجاح', 'short' => 'تم الاستلام', 'color' => '#0284c7'),
-        'preparing'        => array('label' => 'بيتم التجهيز', 'short' => 'التجهيز', 'color' => '#d97706'),
-        'out_for_delivery' => array('label' => 'خرج للتوصيل', 'short' => 'خرج للتوصيل', 'color' => '#6366f1'),
-        'delivered'        => array('label' => 'تم التوصيل', 'short' => 'تم التوصيل', 'color' => '#059669'),
+        'received'         => array('label' => 'تم استلام الطلب بنجاح', 'short' => 'تم الاستلام', 'color' => tawfeer_setting_color('status_received')),
+        'preparing'        => array('label' => 'بيتم التجهيز', 'short' => 'التجهيز', 'color' => tawfeer_setting_color('status_preparing')),
+        'out_for_delivery' => array('label' => 'خرج للتوصيل', 'short' => 'خرج للتوصيل', 'color' => tawfeer_setting_color('status_delivery')),
+        'delivered'        => array('label' => 'تم التوصيل', 'short' => 'تم التوصيل', 'color' => tawfeer_setting_color('status_delivered')),
     );
 }
 

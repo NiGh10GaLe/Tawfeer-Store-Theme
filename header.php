@@ -20,6 +20,7 @@ if ($site_tag === '') {
     <meta charset="<?php bloginfo('charset'); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" href="<?php echo esc_url(TAWFEER_URI . '/assets/images/favicon.webp'); ?>" type="image/webp">
+    <link rel="preload" href="<?php echo esc_url(TAWFEER_URI . '/assets/fonts/blabeloo.woff2'); ?>" as="font" type="font/woff2" crossorigin>
     <?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
@@ -64,7 +65,15 @@ if (!empty($settings['topbar_enabled']) && $topbar_text !== '') :
             ));
             ?>
             <span class="tf-logo__text">
-                <strong><?php echo esc_html($site_name); ?></strong>
+                <strong><?php
+                $site_words = preg_split('/\s+/u', trim($site_name), 2);
+                if (is_array($site_words) && count($site_words) === 2) {
+                    echo '<span class="tf-logo__word tf-logo__word--first">' . esc_html($site_words[0]) . '</span> ';
+                    echo '<span class="tf-logo__word tf-logo__word--second">' . esc_html($site_words[1]) . '</span>';
+                } else {
+                    echo esc_html($site_name);
+                }
+                ?></strong>
                 <small><?php echo esc_html($site_tag); ?></small>
             </span>
         </a>
